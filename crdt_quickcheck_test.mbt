@@ -26,7 +26,6 @@ test "loro insert simple" {
     doc.get_deep_value(),
     content=(
       #|Map({text: String(hhxello)})
-
     ),
   )
   let doc2 = LoroDoc::new()
@@ -38,14 +37,12 @@ test "loro insert simple" {
     doc.get_deep_value(),
     content=(
       #|Map({text: String(hhxelloworld)})
-
     ),
   )
   inspect(
     doc2.get_deep_value(),
     content=(
       #|Map({text: String(hhxelloworld)})
-
     ),
   )
 }

@@ -3,6 +3,4 @@ import {
   "Lampese/lomo/types",
 }
 
-options(
-  is_main: true,
-)
+pkgtype(kind: "executable")
