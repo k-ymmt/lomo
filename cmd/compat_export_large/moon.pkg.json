@@ -1,7 +1,0 @@
-{
-  "is_main": true,
-  "import": [
-    "Lampese/lomo",
-    "Lampese/lomo/types"
-  ]
-}

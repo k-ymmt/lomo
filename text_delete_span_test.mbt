@@ -3,9 +3,11 @@ test "text delete spans across gaps" {
   let doc = LoroDoc::new()
   doc.set_peer_id(1)
   let text = doc.get_text("text")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.text_insert(text, 0, "ABCDEFG"))
   ensure_ok(doc.text_delete(text, 2, 2))

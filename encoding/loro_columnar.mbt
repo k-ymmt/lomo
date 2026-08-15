@@ -78,18 +78,18 @@ fn encode_any_rle_int64(
 
 ///|
 pub fn encode_rle_u32(values : Array[Int]) -> Bytes {
-  let write_value = (writer : PostcardWriter, value : Int64) => writer.write_varint_u32(
-    value.to_int().reinterpret_as_uint(),
-  )
+  let write_value = (writer : PostcardWriter, value : Int64) => {
+    writer.write_varint_u32(value.to_int().reinterpret_as_uint())
+  }
   let items = values.map(v => v.to_int64())
   encode_any_rle_int64(items, write_value)
 }
 
 ///|
 pub fn encode_rle_u8(values : Array[Byte]) -> Bytes {
-  let write_value = (writer : PostcardWriter, value : Int64) => writer.write_u8(
-    value.to_int().to_byte(),
-  )
+  let write_value = (writer : PostcardWriter, value : Int64) => {
+    writer.write_u8(value.to_int().to_byte())
+  }
   let items = values.map(v => v.to_int64())
   encode_any_rle_int64(items, write_value)
 }
@@ -103,9 +103,9 @@ pub fn encode_delta_rle_u32(values : Array[Int]) -> Bytes {
     deltas.push(current - prev)
     prev = current
   }
-  let write_value = (writer : PostcardWriter, value : Int64) => writer.write_varint_i64(
-    value,
-  )
+  let write_value = (writer : PostcardWriter, value : Int64) => {
+    writer.write_varint_i64(value)
+  }
   encode_any_rle_int64(deltas, write_value)
 }
 
@@ -378,10 +378,11 @@ pub fn take_n_any_rle_usize(
   bytes : Bytes,
   n : Int,
 ) -> Result[(Array[Int], Bytes), @types.LoroError] {
-  let read_value = (reader : PostcardReader) => match
-    reader.read_varint_usize() {
-    Ok(v) => Ok(v.to_int64())
-    Err(err) => Err(err)
+  let read_value = (reader : PostcardReader) => {
+    match reader.read_varint_usize() {
+      Ok(v) => Ok(v.to_int64())
+      Err(err) => Err(err)
+    }
   }
   let (vals, rest) = match take_n_any_rle_int64(bytes, n, read_value) {
     Ok(v) => v
@@ -395,9 +396,11 @@ pub fn take_n_any_rle_u32(
   bytes : Bytes,
   n : Int,
 ) -> Result[(Array[Int], Bytes), @types.LoroError] {
-  let read_value = (reader : PostcardReader) => match reader.read_varint_u32() {
-    Ok(v) => Ok(v.to_int64())
-    Err(err) => Err(err)
+  let read_value = (reader : PostcardReader) => {
+    match reader.read_varint_u32() {
+      Ok(v) => Ok(v.to_int64())
+      Err(err) => Err(err)
+    }
   }
   let (vals, rest) = match take_n_any_rle_int64(bytes, n, read_value) {
     Ok(v) => v
@@ -408,9 +411,11 @@ pub fn take_n_any_rle_u32(
 
 ///|
 pub fn decode_rle_u32(bytes : Bytes) -> Result[Array[Int], @types.LoroError] {
-  let read_value = (reader : PostcardReader) => match reader.read_varint_u32() {
-    Ok(v) => Ok(v.to_int64())
-    Err(err) => Err(err)
+  let read_value = (reader : PostcardReader) => {
+    match reader.read_varint_u32() {
+      Ok(v) => Ok(v.to_int64())
+      Err(err) => Err(err)
+    }
   }
   let vals = match decode_any_rle_int64(bytes, read_value) {
     Ok(v) => v
@@ -421,9 +426,11 @@ pub fn decode_rle_u32(bytes : Bytes) -> Result[Array[Int], @types.LoroError] {
 
 ///|
 pub fn decode_rle_u8(bytes : Bytes) -> Result[Array[Byte], @types.LoroError] {
-  let read_value = (reader : PostcardReader) => match reader.read_u8() {
-    Ok(v) => Ok(v.to_int64())
-    Err(err) => Err(err)
+  let read_value = (reader : PostcardReader) => {
+    match reader.read_u8() {
+      Ok(v) => Ok(v.to_int64())
+      Err(err) => Err(err)
+    }
   }
   let vals = match decode_any_rle_int64(bytes, read_value) {
     Ok(v) => v
@@ -436,9 +443,11 @@ pub fn decode_rle_u8(bytes : Bytes) -> Result[Array[Byte], @types.LoroError] {
 pub fn decode_delta_rle_u32(
   bytes : Bytes,
 ) -> Result[Array[Int], @types.LoroError] {
-  let read_value = (reader : PostcardReader) => match reader.read_varint_i64() {
-    Ok(v) => Ok(v)
-    Err(err) => Err(err)
+  let read_value = (reader : PostcardReader) => {
+    match reader.read_varint_i64() {
+      Ok(v) => Ok(v)
+      Err(err) => Err(err)
+    }
   }
   let deltas = match decode_any_rle_int64(bytes, read_value) {
     Ok(v) => v
@@ -496,9 +505,11 @@ pub fn take_n_delta_rle_u32(
   bytes : Bytes,
   n : Int,
 ) -> Result[(Array[Int], Bytes), @types.LoroError] {
-  let read_value = (reader : PostcardReader) => match reader.read_varint_i64() {
-    Ok(v) => Ok(v)
-    Err(err) => Err(err)
+  let read_value = (reader : PostcardReader) => {
+    match reader.read_varint_i64() {
+      Ok(v) => Ok(v)
+      Err(err) => Err(err)
+    }
   }
   let (deltas, rest) = match take_n_any_rle_int64(bytes, n, read_value) {
     Ok(v) => v

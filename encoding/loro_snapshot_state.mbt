@@ -1371,12 +1371,14 @@ fn encode_map_state_snapshot(map_state : @state.MapState) -> Bytes {
       None => keys_with_none.push(key)
     }
   }
-  keys_with_none.sort_by((a, b) => if a < b {
-    -1
-  } else if a > b {
-    1
-  } else {
-    0
+  keys_with_none.sort_by((a, b) => {
+    if a < b {
+      -1
+    } else if a > b {
+      1
+    } else {
+      0
+    }
   })
   let peers : Array[@types.PeerID] = []
   for p, _ in peers_map {
@@ -1712,16 +1714,18 @@ fn encode_movable_list_state_snapshot(
 ///|
 fn encode_tree_state_snapshot(tree_state : @state.TreeState) -> Bytes {
   let nodes = tree_state.nodes()
-  nodes.sort_by((a, b) => if a.id.peer < b.id.peer {
-    -1
-  } else if a.id.peer > b.id.peer {
-    1
-  } else if a.id.counter < b.id.counter {
-    -1
-  } else if a.id.counter > b.id.counter {
-    1
-  } else {
-    0
+  nodes.sort_by((a, b) => {
+    if a.id.peer < b.id.peer {
+      -1
+    } else if a.id.peer > b.id.peer {
+      1
+    } else if a.id.counter < b.id.counter {
+      -1
+    } else if a.id.counter > b.id.counter {
+      1
+    } else {
+      0
+    }
   })
   let peers_map : Map[@types.PeerID, Bool] = {}
   for node in nodes {

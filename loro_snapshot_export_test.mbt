@@ -84,9 +84,11 @@ test "export/import loro snapshot roundtrip" {
   let text = doc1.get_text("text")
   let tree = doc1.get_tree("tree")
   let counter = doc1.get_counter("counter")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc1.map_set(root, "title", @types.LoroValue::String("Loro")))
   let items_id = ls_expect_ok(

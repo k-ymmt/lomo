@@ -4,9 +4,11 @@ test "basic list/map/text edits" {
   let list = doc.get_list("list")
   let map = doc.get_map("map")
   let text = doc.get_text("text")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
   ensure_ok(doc.list_push(list, @types.LoroValue::String("a")))
@@ -44,9 +46,11 @@ test "export/import updates" {
   let list = doc1.get_list("list")
   let map = doc1.get_map("map")
   let text = doc1.get_text("text")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc1.list_push(list, @types.LoroValue::I64(42)))
   ensure_ok(doc1.map_set(map, "k", @types.LoroValue::String("v")))
@@ -92,9 +96,11 @@ test "transaction batches ops" {
   let list = doc.get_list("list")
   let map = doc.get_map("map")
   let text = doc.get_text("text")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.begin_transaction())
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
@@ -125,9 +131,11 @@ test "commit meta encode decode" {
     true
   })
   doc.set_next_commit_message(Some("explicit"))
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
   let bytes = match doc.export_updates() {
@@ -151,9 +159,11 @@ test "undo excludes origin prefix" {
   let undo = UndoManager::new(doc)
   undo.add_exclude_origin_prefix("sys/")
   let list = doc.get_list("list")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   doc.set_next_commit_origin(Some("sys/auto"))
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
@@ -188,9 +198,11 @@ test "subscribe root events" {
     events.push(batch)
     true
   })
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
   guard events.length() == 1 else { fail("expected one event batch") }
@@ -230,9 +242,11 @@ test "undo redo list" {
   let doc = LoroDoc::new()
   let undo = UndoManager::new(doc)
   let list = doc.get_list("list")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(2)))
@@ -275,9 +289,11 @@ test "undo redo list" {
 test "import bytes accepts updates" {
   let doc1 = LoroDoc::new()
   let text = doc1.get_text("text")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc1.text_insert(text, 0, "bytes"))
   let bytes = match doc1.export_updates() {
@@ -301,9 +317,11 @@ test "import bytes accepts updates" {
 test "export/import snapshot alias" {
   let doc1 = LoroDoc::new()
   let text = doc1.get_text("text")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc1.text_insert(text, 0, "snap"))
   let bytes = match doc1.export_bytes(@types.ExportMode::Snapshot) {
@@ -331,9 +349,11 @@ test "export/import snapshot alias" {
 test "snapshot preserves updates-from history" {
   let doc1 = LoroDoc::new()
   let list = doc1.get_list("list")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc1.list_push(list, @types.LoroValue::I64(1)))
   ensure_ok(doc1.list_push(list, @types.LoroValue::I64(2)))
@@ -375,9 +395,11 @@ test "snapshot preserves updates-from history" {
 test "export updates from version" {
   let doc1 = LoroDoc::new()
   let list = doc1.get_list("list")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc1.list_push(list, @types.LoroValue::I64(1)))
   let doc2 = LoroDoc::new()
@@ -414,9 +436,11 @@ test "export updates from version" {
 test "checkout at frontiers" {
   let doc = LoroDoc::new()
   let list = doc.get_list("list")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
   let f1 = doc.oplog_frontiers()
@@ -443,9 +467,11 @@ test "checkout at frontiers" {
 test "fork at frontiers" {
   let doc = LoroDoc::new()
   let list = doc.get_list("list")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
   let f1 = doc.oplog_frontiers()
@@ -475,9 +501,11 @@ test "fork at frontiers" {
 test "movable list move and set" {
   let doc = LoroDoc::new()
   let list = doc.get_movable_list("movable")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.movable_list_push(list, @types.LoroValue::I64(1)))
   ensure_ok(doc.movable_list_push(list, @types.LoroValue::I64(2)))
@@ -509,9 +537,11 @@ test "movable list move and set" {
 test "tree create move delete" {
   let doc = LoroDoc::new()
   let tree = doc.get_tree("tree")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   let root = match doc.tree_create(tree, None) {
     Ok(value) => value
@@ -552,9 +582,11 @@ test "tree create move delete" {
 test "text richtext mark/unmark" {
   let doc = LoroDoc::new()
   let text = doc.get_text("rich")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.text_insert(text, 0, "Hello world!"))
   ensure_ok(doc.text_mark(text, 0, 5, "bold", @types.LoroValue::Bool(true)))
@@ -651,9 +683,11 @@ test "text style expand none" {
     @types.StyleConfig::with_expand(@types.ExpandType::NoExpand),
   )
   doc.config_text_style(styles)
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.text_insert(text, 0, "ab"))
   ensure_ok(doc.text_mark(text, 1, 2, "tag", @types.LoroValue::Bool(true)))
@@ -712,9 +746,11 @@ test "text style expand none" {
 test "text utf8/utf16 ranges" {
   let doc = LoroDoc::new()
   let text = doc.get_text("utf_ranges")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.text_insert(text, 0, "A😀B"))
   // UTF-16: "A"=1, "😀"=2, "B"=1 => emoji is range 1..3.
@@ -799,9 +835,11 @@ test "text utf8/utf16 ranges" {
 test "text utf8/utf16 insert on empty" {
   let doc = LoroDoc::new()
   let text = doc.get_text("utf_empty16")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.text_insert_utf16(text, 0, "Hello"))
   let plain = match doc.text_to_string(text) {
@@ -823,9 +861,11 @@ test "text utf8/utf16 insert on empty" {
 test "text utf8/utf16 invalid offsets" {
   let doc = LoroDoc::new()
   let text = doc.get_text("utf_invalid")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.text_insert(text, 0, "A😀B"))
   match doc.text_slice_utf16(text, 2, 1) {
@@ -867,9 +907,11 @@ test "nested container insert" {
   let doc = LoroDoc::new()
   let map = doc.get_map("root_map")
   let list = doc.get_list("root_list")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   let map_text_id = match
     doc.map_insert_container(map, "text", @types.ContainerType::Text) {
@@ -902,9 +944,11 @@ test "deep value nested containers" {
   let doc = LoroDoc::new()
   let map = doc.get_map("root_map")
   let list = doc.get_list("root_list")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   let map_text_id = match
     doc.map_get_or_create_container(map, "text", @types.ContainerType::Text) {
@@ -967,9 +1011,11 @@ test "list get or create container" {
 test "deep value cycle guard" {
   let doc = LoroDoc::new()
   let map = doc.get_map("cycle_map")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   let list_id = match
     doc.map_get_or_create_container(map, "list", @types.ContainerType::List) {
@@ -1005,9 +1051,11 @@ test "deep value cycle guard" {
 test "tree meta nested containers" {
   let doc = LoroDoc::new()
   let tree = doc.get_tree("tree_meta")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   let root = match doc.tree_create(tree, None) {
     Ok(value) => value
@@ -1145,9 +1193,11 @@ test "deep value empty containers" {
 test "tree delete deep value" {
   let doc = LoroDoc::new()
   let tree = doc.get_tree("tree_delete")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   let root = match doc.tree_create(tree, None) {
     Ok(value) => value
@@ -1200,9 +1250,11 @@ test "deep value removed containers" {
   let doc = LoroDoc::new()
   let map = doc.get_map("remove_map")
   let list = doc.get_list("remove_list")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   let map_text_id = match
     doc.map_insert_container(map, "text", @types.ContainerType::Text) {
@@ -1255,9 +1307,11 @@ test "deep value removed containers" {
 test "text diff alias" {
   let doc = LoroDoc::new()
   let text = doc.get_text("diff_text")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.text_insert(text, 0, "Hello"))
   ensure_ok(doc.text_mark(text, 0, 5, "bold", @types.LoroValue::Bool(true)))
@@ -1290,9 +1344,11 @@ test "map/list diff output" {
   let doc = LoroDoc::new()
   let list = doc.get_list("diff_list")
   let map = doc.get_map("diff_map")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
   ensure_ok(doc.map_set(map, "k", @types.LoroValue::String("v")))
@@ -1340,9 +1396,11 @@ test "map/list diff nested containers" {
   let doc = LoroDoc::new()
   let map = doc.get_map("diff_map_nested")
   let list = doc.get_list("diff_list_nested")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   let map_text_id = match
     doc.map_get_or_create_container(map, "text", @types.ContainerType::Text) {
@@ -1441,9 +1499,11 @@ test "map/list diff nested containers" {
 test "movable list diff order" {
   let doc = LoroDoc::new()
   let list = doc.get_movable_list("diff_movable")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.movable_list_push(list, @types.LoroValue::I64(1)))
   ensure_ok(doc.movable_list_push(list, @types.LoroValue::I64(2)))
@@ -1482,9 +1542,11 @@ test "concurrent map/list merge" {
   let list1 = doc1.get_list("list")
   let map2 = doc2.get_map("map")
   let list2 = doc2.get_list("list")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc1.map_set(map1, "k", @types.LoroValue::String("a")))
   ensure_ok(doc2.map_set(map2, "k", @types.LoroValue::String("b")))
@@ -1540,9 +1602,11 @@ test "concurrent text insert merge" {
   doc2.set_peer_id(2)
   let text1 = doc1.get_text("text")
   let text2 = doc2.get_text("text")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc1.text_insert(text1, 0, "A"))
   ensure_ok(doc2.text_insert(text2, 0, "B"))
@@ -1571,9 +1635,11 @@ test "concurrent text insert/delete merge" {
   doc2.set_peer_id(2)
   let text1 = doc1.get_text("text")
   let text2 = doc2.get_text("text")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc1.text_insert(text1, 0, "ABC"))
   let bytes1 = match doc1.export_updates() {
@@ -1612,9 +1678,11 @@ test "concurrent text delete merge" {
   doc2.set_peer_id(2)
   let text1 = doc1.get_text("text")
   let text2 = doc2.get_text("text")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc1.text_insert(text1, 0, "ABCD"))
   let bytes1 = match doc1.export_updates() {
@@ -1651,9 +1719,11 @@ test "concurrent text delete merge" {
 test "counter increments" {
   let doc = LoroDoc::new()
   let counter = doc.get_counter("count")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc.counter_add(counter, 1.5))
   ensure_ok(doc.counter_inc(counter, 2))

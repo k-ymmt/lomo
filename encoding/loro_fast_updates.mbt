@@ -81,12 +81,14 @@ pub fn decode_loro_updates_body(
       changes.push(change)
     }
   }
-  changes.sort_by((a, b) => if a.lamport < b.lamport {
-    -1
-  } else if a.lamport > b.lamport {
-    1
-  } else {
-    0
+  changes.sort_by((a, b) => {
+    if a.lamport < b.lamport {
+      -1
+    } else if a.lamport > b.lamport {
+      1
+    } else {
+      0
+    }
   })
   Ok(changes)
 }

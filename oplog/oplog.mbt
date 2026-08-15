@@ -62,20 +62,22 @@ pub fn OpLog::changes_sorted(self : OpLog) -> Array[Change] {
   for _id, change in self.changes {
     out.push(change)
   }
-  out.sort_by((a, b) => if a.lamport() < b.lamport() {
-    -1
-  } else if a.lamport() > b.lamport() {
-    1
-  } else if a.id().peer < b.id().peer {
-    -1
-  } else if a.id().peer > b.id().peer {
-    1
-  } else if a.id().counter < b.id().counter {
-    -1
-  } else if a.id().counter > b.id().counter {
-    1
-  } else {
-    0
+  out.sort_by((a, b) => {
+    if a.lamport() < b.lamport() {
+      -1
+    } else if a.lamport() > b.lamport() {
+      1
+    } else if a.id().peer < b.id().peer {
+      -1
+    } else if a.id().peer > b.id().peer {
+      1
+    } else if a.id().counter < b.id().counter {
+      -1
+    } else if a.id().counter > b.id().counter {
+      1
+    } else {
+      0
+    }
   })
   out
 }

@@ -131,12 +131,14 @@ fn encode_loro_change_store(
   for peer in peers {
     match by_peer.get(peer) {
       Some(group) => {
-        group.sort_by((a, b) => if a.id().counter < b.id().counter {
-          -1
-        } else if a.id().counter > b.id().counter {
-          1
-        } else {
-          0
+        group.sort_by((a, b) => {
+          if a.id().counter < b.id().counter {
+            -1
+          } else if a.id().counter > b.id().counter {
+            1
+          } else {
+            0
+          }
         })
         let block = match encode_block_for_peer(arena, peer, group) {
           Ok(v) => v
@@ -249,16 +251,18 @@ fn encode_loro_frontiers(frontiers : @types.Frontiers) -> Bytes {
   for id in frontiers.iter() {
     ids.push(id)
   }
-  ids.sort_by((a, b) => if a.peer < b.peer {
-    -1
-  } else if a.peer > b.peer {
-    1
-  } else if a.counter < b.counter {
-    -1
-  } else if a.counter > b.counter {
-    1
-  } else {
-    0
+  ids.sort_by((a, b) => {
+    if a.peer < b.peer {
+      -1
+    } else if a.peer > b.peer {
+      1
+    } else if a.counter < b.counter {
+      -1
+    } else if a.counter > b.counter {
+      1
+    } else {
+      0
+    }
   })
   let writer = PostcardWriter::new()
   writer.write_varint_usize(ids.length())
@@ -292,12 +296,14 @@ fn decode_loro_change_store(
       changes.push(change)
     }
   }
-  changes.sort_by((a, b) => if a.lamport < b.lamport {
-    -1
-  } else if a.lamport > b.lamport {
-    1
-  } else {
-    0
+  changes.sort_by((a, b) => {
+    if a.lamport < b.lamport {
+      -1
+    } else if a.lamport > b.lamport {
+      1
+    } else {
+      0
+    }
   })
   Ok(changes)
 }

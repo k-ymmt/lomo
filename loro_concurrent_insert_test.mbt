@@ -6,9 +6,11 @@ test "concurrent reverse inserts order like loro" {
   doc_b.set_peer_id(2)
   let text_a = doc_a.get_text("text")
   let text_b = doc_b.get_text("text")
-  let ensure_ok = (res : Result[Unit, @types.LoroError]) => match res {
-    Ok(_) => ()
-    Err(err) => fail("\{err}")
+  let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
+    match res {
+      Ok(_) => ()
+      Err(err) => fail("\{err}")
+    }
   }
   ensure_ok(doc_a.text_insert(text_a, 0, "7"))
   ensure_ok(doc_a.text_insert(text_a, 0, "6"))

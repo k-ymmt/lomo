@@ -35,12 +35,13 @@ fn main {
   let text = doc.get_text("text")
   let tree = doc.get_tree("tree")
   let counter = doc.get_counter("counter")
-  let ensure_ok = (res : Result[Unit, @types.LoroError], label : String) => match
-    res {
-    Ok(_) => true
-    Err(err) => {
-      println("\{label} failed: \{err}")
-      false
+  let ensure_ok = (res : Result[Unit, @types.LoroError], label : String) => {
+    match res {
+      Ok(_) => true
+      Err(err) => {
+        println("\{label} failed: \{err}")
+        false
+      }
     }
   }
   if !ensure_ok(

@@ -406,16 +406,18 @@ fn encode_block_for_peer(
     for dep in deps.iter() {
       others.push(dep)
     }
-    others.sort_by((a, b) => if a.peer < b.peer {
-      -1
-    } else if a.peer > b.peer {
-      1
-    } else if a.counter < b.counter {
-      -1
-    } else if a.counter > b.counter {
-      1
-    } else {
-      0
+    others.sort_by((a, b) => {
+      if a.peer < b.peer {
+        -1
+      } else if a.peer > b.peer {
+        1
+      } else if a.counter < b.counter {
+        -1
+      } else if a.counter > b.counter {
+        1
+      } else {
+        0
+      }
     })
     deps_len.push(others.length())
     for dep in others {
@@ -768,12 +770,14 @@ pub fn encode_loro_updates_body(
   for p in peers {
     match by_peer.get(p) {
       Some(group) => {
-        group.sort_by((a, b) => if a.id().counter < b.id().counter {
-          -1
-        } else if a.id().counter > b.id().counter {
-          1
-        } else {
-          0
+        group.sort_by((a, b) => {
+          if a.id().counter < b.id().counter {
+            -1
+          } else if a.id().counter > b.id().counter {
+            1
+          } else {
+            0
+          }
         })
         let block = match encode_block_for_peer(arena, p, group) {
           Ok(v) => v

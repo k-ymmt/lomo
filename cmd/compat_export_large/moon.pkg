@@ -1,0 +1,8 @@
+import {
+  "Lampese/lomo",
+  "Lampese/lomo/types",
+}
+
+options(
+  is_main: true,
+)
