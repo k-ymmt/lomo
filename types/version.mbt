@@ -6,7 +6,7 @@ pub struct VersionVector {
 
 ///|
 pub fn VersionVector::new() -> VersionVector {
-  VersionVector::{ entries: Map::new() }
+  VersionVector::{ entries: Map([]) }
 }
 
 ///|
@@ -69,7 +69,7 @@ pub fn VersionVector::to_map(self : VersionVector) -> Map[PeerID, Counter] {
 // A minimal frontiers set (current heads of the DAG).
 pub struct Frontiers {
   mut ids : Array[ID]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn Frontiers::new() -> Frontiers {

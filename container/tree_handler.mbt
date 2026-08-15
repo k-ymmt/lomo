@@ -2,7 +2,7 @@
 // Tree container handler for local edits.
 pub struct TreeHandler {
   id : @types.ContainerID
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn TreeHandler::new(id : @types.ContainerID) -> TreeHandler {

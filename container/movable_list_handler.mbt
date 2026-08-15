@@ -2,7 +2,7 @@
 // Movable list container handler for local edits.
 pub struct MovableListHandler {
   id : @types.ContainerID
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn MovableListHandler::new(id : @types.ContainerID) -> MovableListHandler {

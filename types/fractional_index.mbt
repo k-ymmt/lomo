@@ -2,7 +2,7 @@
 // Fractional index for ordering movable tree children.
 pub struct FractionalIndex {
   bytes : Bytes
-} derive(Show)
+} derive(Debug)
 
 ///|
 const TERMINATOR : Byte = b'\x80'

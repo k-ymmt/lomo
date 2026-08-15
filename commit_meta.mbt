@@ -3,7 +3,7 @@ pub struct CommitMeta {
   mut message : String?
   mut origin : String?
   mut timestamp : Int64
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn CommitMeta::new(timestamp : Int64) -> CommitMeta {

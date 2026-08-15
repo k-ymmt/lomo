@@ -2,7 +2,7 @@
 pub struct UndoOp {
   container : @types.ContainerID
   content : @op.RawOpContent
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn UndoOp::content_len(self : UndoOp) -> Int {
@@ -12,7 +12,7 @@ pub fn UndoOp::content_len(self : UndoOp) -> Int {
 ///|
 pub struct UndoStep {
   ops : Array[UndoOp]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub struct UndoManager {

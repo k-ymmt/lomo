@@ -6,6 +6,9 @@ import {
   "Lampese/lomo/state",
   "Lampese/lomo/container",
   "Lampese/lomo/encoding",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
 }
 
 import {

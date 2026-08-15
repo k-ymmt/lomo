@@ -5,13 +5,13 @@ pub struct MovableElem {
   id : @types.IdFull
   elem_id : @types.IdLp
   last_set_id : @types.IdLp
-} derive(Show)
+} derive(Debug)
 
 ///|
 // Movable list state with separate element IDs.
 pub struct MovableListState {
   list : Array[MovableElem]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn MovableListState::new() -> MovableListState {

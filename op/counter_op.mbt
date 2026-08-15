@@ -2,7 +2,7 @@
 // Counter operation stores an increment delta.
 pub struct CounterOp {
   delta : Double
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn CounterOp::new(delta : Double) -> CounterOp {

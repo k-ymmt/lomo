@@ -16,7 +16,7 @@ priv struct BlockMeta {
 pub struct KvEntry {
   key : Bytes
   value : Bytes
-} derive(Show)
+} derive(Debug)
 
 ///|
 priv struct EncodeMeta {
@@ -41,7 +41,7 @@ priv struct BlockBuilder {
 fn BlockBuilder::new(block_size : Int) -> BlockBuilder {
   BlockBuilder::{
     block_size,
-    data: @buffer.new(),
+    data: Buffer(),
     offsets: [],
     first_key: b"",
     last_key: b"",
@@ -104,7 +104,7 @@ fn common_prefix_len_and_suffix(key : Bytes, first_key : Bytes) -> (Int, Bytes) 
     }
     common = common + 1
   }
-  let suffix = key.sub(start=common, end=key.length()).to_bytes()
+  let suffix = key[common:key.length()].to_owned()
   (common, suffix)
 }
 
@@ -156,7 +156,7 @@ pub fn encode_kv_store(entries : Array[KvEntry]) -> Bytes {
     sorted.push(entry)
   }
   sorted.sort_by((a, b) => cmp_bytes(a.key, b.key))
-  let buf = @buffer.new()
+  let buf = Buffer()
   kv_write_u32_le(buf, SST_MAGIC)
   buf.write_byte(0)
   let metas : Array[EncodeMeta] = []
@@ -170,7 +170,7 @@ pub fn encode_kv_store(entries : Array[KvEntry]) -> Bytes {
   }
   flush_block(builder, buf, metas)
   let meta_offset = buf.length()
-  let meta_entries = @buffer.new()
+  let meta_entries = Buffer()
   for m in metas {
     kv_write_u32_le(meta_entries, m.offset.reinterpret_as_uint())
     kv_write_u16_le(meta_entries, m.first_key.length())
@@ -187,7 +187,7 @@ pub fn encode_kv_store(entries : Array[KvEntry]) -> Bytes {
       }
     }
   }
-  let meta = @buffer.new()
+  let meta = Buffer()
   kv_write_u32_le(meta, metas.length().reinterpret_as_uint())
   let meta_bytes = meta_entries.to_bytes()
   meta.write_bytes(meta_bytes)
@@ -235,7 +235,7 @@ fn build_normal_block_bytes(
   data : @buffer.Buffer,
   offsets : Array[Int],
 ) -> Bytes {
-  let buf = @buffer.new()
+  let buf = Buffer()
   buf.write_bytes(data.to_bytes())
   for offset in offsets {
     kv_write_u16_le(buf, offset)
@@ -282,9 +282,7 @@ pub fn decode_kv_store(
   if meta_offset < 0 || meta_offset >= bytes.length() - 4 {
     return Err(@types.LoroError::DecodeError("invalid sstable meta offset"))
   }
-  let meta_bytes = bytes
-    .sub(start=meta_offset, end=bytes.length() - 4)
-    .to_bytes()
+  let meta_bytes = bytes[meta_offset:bytes.length() - 4].to_owned()
   let meta = match decode_sstable_meta(meta_bytes) {
     Ok(v) => v
     Err(err) => return Err(err)
@@ -301,7 +299,7 @@ pub fn decode_kv_store(
     if end < offset || end > bytes.length() {
       return Err(@types.LoroError::DecodeError("invalid block offset"))
     }
-    let block = bytes.sub(start=offset, end~).to_bytes()
+    let block = bytes[offset:end].to_owned()
     let decoded = match decode_block_data(block, m.compression) {
       Ok(v) => v
       Err(err) => return Err(err)
@@ -332,7 +330,7 @@ fn decode_sstable_meta(
     Ok(v) => v
     Err(err) => return Err(err)
   }
-  let checksum_body = bytes.sub(start=4, end=bytes.length() - 4).to_bytes()
+  let checksum_body = bytes[4:bytes.length() - 4].to_owned()
   let checksum = xxhash32(checksum_body, XXH_SEED)
   if checksum != checksum_read {
     return Err(@types.LoroError::DecodeError("invalid sstable meta checksum"))
@@ -389,7 +387,7 @@ fn decode_block_data(
     Ok(v) => v
     Err(err) => return Err(err)
   }
-  let raw = bytes.sub(start=0, end=bytes.length() - 4).to_bytes()
+  let raw = bytes[0:bytes.length() - 4].to_owned()
   let checksum = xxhash32(raw, XXH_SEED)
   if checksum != checksum_read {
     return Err(@types.LoroError::DecodeError("invalid sstable block checksum"))
@@ -440,7 +438,7 @@ fn decode_normal_block(
       return Err(@types.LoroError::DecodeError("invalid block offset"))
     }
     if idx == 0 {
-      let value = bytes.sub(start=offset, end=offset_next).to_bytes()
+      let value = bytes[offset:offset_next].to_owned()
       entries.push(KvEntry::{ key: first_key, value })
     } else {
       if offset + 3 > data_end {
@@ -456,11 +454,11 @@ fn decode_normal_block(
       if key_end > offset_next || common < 0 || common > first_key.length() {
         return Err(@types.LoroError::DecodeError("invalid key length"))
       }
-      let buf = @buffer.new()
-      buf.write_bytes(first_key.sub(start=0, end=common).to_bytes())
-      buf.write_bytes(bytes.sub(start=key_start, end=key_end).to_bytes())
+      let buf = Buffer()
+      buf.write_bytes(first_key[0:common].to_owned())
+      buf.write_bytes(bytes[key_start:key_end].to_owned())
       let key = buf.to_bytes()
-      let value = bytes.sub(start=key_end, end=offset_next).to_bytes()
+      let value = bytes[key_end:offset_next].to_owned()
       entries.push(KvEntry::{ key, value })
     }
     idx = idx + 1

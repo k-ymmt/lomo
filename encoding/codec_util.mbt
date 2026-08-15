@@ -171,7 +171,7 @@ pub fn Reader::read_bytes(
   if len < 0 || end > self.bytes.length() {
     return Err(@types.LoroError::DecodeError("unexpected EOF"))
   }
-  let out = self.bytes.sub(start=self.pos, end~).to_bytes()
+  let out = self.bytes[self.pos:end].to_owned()
   self.pos = end
   Ok(out)
 }
@@ -225,7 +225,7 @@ pub fn write_bytes(buf : @buffer.Buffer, value : Bytes) -> Unit {
 
 ///|
 pub fn write_string(buf : @buffer.Buffer, value : String) -> Unit {
-  let bytes = @encoding/utf8.encode(value)
+  let bytes = @utf8.encode(value)
   write_bytes(buf, bytes)
 }
 
@@ -290,7 +290,7 @@ pub fn read_string(reader : Reader) -> Result[String, @types.LoroError] {
     Err(err) => return Err(err)
   }
   let view = bytes[:]
-  Ok(@encoding/utf8.decode(view)) catch {
+  Ok(@utf8.decode(view)) catch {
     _ => Err(@types.LoroError::DecodeError("invalid utf8"))
   }
 }

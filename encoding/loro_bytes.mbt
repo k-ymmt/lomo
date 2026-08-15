@@ -33,7 +33,7 @@ pub fn ByteReader::read_bytes(
   if len < 0 || end > self.bytes.length() {
     return Err(@types.LoroError::DecodeError("unexpected EOF"))
   }
-  let out = self.bytes.sub(start=self.pos, end~).to_bytes()
+  let out = self.bytes[self.pos:end].to_owned()
   self.pos = end
   Ok(out)
 }

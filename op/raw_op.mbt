@@ -5,7 +5,7 @@ pub(all) enum RawOpContent {
   List(ListOp)
   Tree(TreeOp)
   Counter(CounterOp)
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn RawOpContent::content_len(self : RawOpContent) -> Int {
@@ -23,7 +23,7 @@ pub struct RawOp {
   lamport : @types.Lamport
   container : @types.ContainerID
   content : RawOpContent
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn RawOp::new(

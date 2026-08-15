@@ -7,16 +7,16 @@ pub enum ContainerState {
   MovableListState(MovableListState)
   TreeState(TreeState)
   CounterState(CounterState)
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub struct DocState {
   containers : Map[@types.ContainerID, ContainerState]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn DocState::new() -> DocState {
-  DocState::{ containers: Map::new() }
+  DocState::{ containers: Map([]) }
 }
 
 ///|
@@ -756,7 +756,7 @@ pub fn DocState::deep_value_for_container(
   self : DocState,
   id : @types.ContainerID,
 ) -> @types.LoroValue {
-  let seen : Map[@types.ContainerID, Bool] = {}
+  let seen : Map[@types.ContainerID, Bool] = Map([])
   self.container_deep_value(id, seen)
 }
 
@@ -803,7 +803,7 @@ fn DocState::tree_node_value(
   for child in children {
     child_values.push(self.tree_node_value(tree_state, child, seen))
   }
-  let map : Map[String, @types.LoroValue] = {}
+  let map : Map[String, @types.LoroValue] = Map([])
   map["id"] = @types.LoroValue::String("\{node_id.peer}:\{node_id.counter}")
   map["children"] = @types.LoroValue::List(child_values)
   let meta_id = node_id.meta_container()
@@ -863,7 +863,7 @@ fn DocState::resolve_value_inner(
       @types.LoroValue::List(out)
     }
     @types.LoroValue::Map(map) => {
-      let out : Map[String, @types.LoroValue] = {}
+      let out : Map[String, @types.LoroValue] = Map([])
       for k, v in map {
         out[k] = self.resolve_value_inner(v, seen)
       }
@@ -875,11 +875,11 @@ fn DocState::resolve_value_inner(
 
 ///|
 pub fn DocState::get_deep_value(self : DocState) -> @types.LoroValue {
-  let root : Map[String, @types.LoroValue] = {}
+  let root : Map[String, @types.LoroValue] = Map([])
   for id, _state in self.containers {
     match id {
       @types.ContainerID::Root(name~, container_type=_) => {
-        let seen : Map[@types.ContainerID, Bool] = {}
+        let seen : Map[@types.ContainerID, Bool] = Map([])
         root[name] = self.container_deep_value(id, seen)
       }
       _ => ()

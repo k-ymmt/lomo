@@ -3,7 +3,7 @@
 pub(all) enum ListSlice {
   RawData(Array[@types.LoroValue])
   RawStr(str~ : String, unicode_len~ : Int)
-} derive(Show)
+} derive(Debug)
 
 ///|
 fn count_unicode_len(s : String) -> Int {
@@ -23,7 +23,7 @@ pub fn ListSlice::from_str(str : String) -> ListSlice {
 pub struct SliceRange {
   start : UInt
   end : UInt
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 const UNKNOWN_START : UInt = 0x7fffffff

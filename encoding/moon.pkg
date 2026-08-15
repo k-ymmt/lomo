@@ -4,4 +4,7 @@ import {
   "Lampese/lomo/oplog",
   "Lampese/lomo/arena",
   "Lampese/lomo/state",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
 }

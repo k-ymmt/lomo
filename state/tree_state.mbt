@@ -5,7 +5,7 @@ pub struct TreeNode {
   parent : @types.TreeParentId
   position : @types.FractionalIndex
   last_id : @types.IdLp
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn TreeNode::new(
@@ -30,11 +30,11 @@ pub fn TreeNode::position(self : TreeNode) -> @types.FractionalIndex {
 ///|
 pub struct TreeState {
   nodes : Map[@types.TreeID, TreeNode]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn TreeState::new() -> TreeState {
-  TreeState::{ nodes: Map::new() }
+  TreeState::{ nodes: Map([]) }
 }
 
 ///|

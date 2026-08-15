@@ -2,7 +2,7 @@
 pub struct DecodedOp {
   container : @types.ContainerID
   content : @op.RawOpContent
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub struct DecodedChange {
@@ -13,7 +13,7 @@ pub struct DecodedChange {
   commit_msg : String?
   origin : String?
   ops : Array[DecodedOp]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn DecodedChange::len(self : DecodedChange) -> Int {
@@ -29,10 +29,10 @@ pub struct DecodedSnapshot {
   state : @state.DocState
   changes : Array[DecodedChange]
   needs_replay : Bool
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub enum DecodedPayload {
   Updates(Array[DecodedChange])
   Snapshot(DecodedSnapshot)
-} derive(Show)
+} derive(Debug)

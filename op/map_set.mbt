@@ -3,7 +3,7 @@
 pub struct MapSet {
   key : String
   value : @types.LoroValue?
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn MapSet::new(key : String, value : @types.LoroValue?) -> MapSet {

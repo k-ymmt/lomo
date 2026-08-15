@@ -7,7 +7,7 @@ pub struct AppDagNode {
   deps : @types.Frontiers
   len : Int
   has_succ : Bool
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn AppDagNode::id_start(self : AppDagNode) -> @types.ID {
@@ -75,7 +75,7 @@ pub struct AppDag {
 ///|
 pub fn AppDag::new() -> AppDag {
   AppDag::{
-    nodes: Map::new(),
+    nodes: Map([]),
     frontiers: @types.Frontiers::new(),
     vv: @types.VersionVector::new(),
   }

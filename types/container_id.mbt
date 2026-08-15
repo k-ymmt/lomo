@@ -9,14 +9,14 @@ pub(all) enum ContainerType {
   MovableList
   Counter
   Unknown(Byte)
-} derive(Show, Eq, Hash)
+} derive(Debug, Eq, Hash)
 
 ///|
 // Container identity. Root containers are keyed by name.
 pub(all) enum ContainerID {
   Root(name~ : String, container_type~ : ContainerType)
   Normal(peer~ : PeerID, counter~ : Counter, container_type~ : ContainerType)
-} derive(Show, Eq, Hash)
+} derive(Debug, Eq, Hash)
 
 ///|
 pub fn ContainerID::root(

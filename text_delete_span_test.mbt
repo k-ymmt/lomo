@@ -6,20 +6,20 @@ test "text delete spans across gaps" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.text_insert(text, 0, "ABCDEFG"))
   ensure_ok(doc.text_delete(text, 2, 2))
   let value = match doc.text_to_string(text) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard value == "ABEFG" else { fail("unexpected text after delete") }
   ensure_ok(doc.text_delete(text, 0, value.length()))
   let value2 = match doc.text_to_string(text) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard value2 == "" else { fail("expected empty text") }
 }

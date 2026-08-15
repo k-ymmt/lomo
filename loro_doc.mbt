@@ -59,7 +59,7 @@ pub fn LoroDoc::new() -> LoroDoc {
     lamport: 0,
     next_sub_id: 1,
     root_subs: [],
-    container_subs: Map::new(),
+    container_subs: Map([]),
     local_update_subs: [],
     peer_id_subs: [],
     pre_commit_subs: [],
@@ -165,7 +165,7 @@ fn LoroDoc::unsubscribe(self : LoroDoc, id : Int) -> Unit {
   self.local_update_subs = filter_update_subs_by_id(self.local_update_subs, id)
   self.peer_id_subs = filter_peer_subs_by_id(self.peer_id_subs, id)
   self.pre_commit_subs = filter_pre_commit_subs_by_id(self.pre_commit_subs, id)
-  let next_map : Map[@types.ContainerID, Array[SubscriberEntry]] = {}
+  let next_map : Map[@types.ContainerID, Array[SubscriberEntry]] = Map([])
   for container_id, entries in self.container_subs {
     let filtered = filter_subscribers_by_id(entries, id)
     if filtered.length() > 0 {
@@ -414,7 +414,7 @@ fn LoroDoc::events_for_change(
   change : @oplog.Change,
 ) -> Array[ContainerEvent] {
   let events : Array[ContainerEvent] = []
-  let seen : Map[@types.ContainerID, Bool] = {}
+  let seen : Map[@types.ContainerID, Bool] = Map([])
   for op in change.ops() {
     let container_id = op.container()
     if seen.get(container_id) is Some(true) {
@@ -1378,7 +1378,7 @@ fn LoroDoc::tree_node_value(
       Err(err) => return Err(err)
     }
   }
-  let map : Map[String, @types.LoroValue] = {}
+  let map : Map[String, @types.LoroValue] = Map([])
   map["id"] = @types.LoroValue::String("\{node_id.peer}:\{node_id.counter}")
   map["children"] = @types.LoroValue::List(child_values)
   if with_meta {
@@ -1583,7 +1583,7 @@ fn LoroDoc::list_diff_from_value(
 ) -> Result[Array[@types.LoroValue], @types.LoroError] {
   match value {
     @types.LoroValue::List(items) => {
-      let map : Map[String, @types.LoroValue] = {}
+      let map : Map[String, @types.LoroValue] = Map([])
       map["insert"] = @types.LoroValue::List(items)
       Ok([@types.LoroValue::Map(map)])
     }
@@ -1619,7 +1619,7 @@ pub fn LoroDoc::map_diff(
     @types.LoroValue::Map(map) => {
       let out : Array[@types.LoroValue] = []
       for k, v in map {
-        let entry : Map[String, @types.LoroValue] = {}
+        let entry : Map[String, @types.LoroValue] = Map([])
         entry["key"] = @types.LoroValue::String(k)
         entry["value"] = v
         out.push(@types.LoroValue::Map(entry))

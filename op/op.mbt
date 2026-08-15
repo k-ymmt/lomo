@@ -8,14 +8,14 @@ pub(all) enum InnerContent {
   RichText
   MovableList
   Unknown
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub struct Op {
   counter : @types.Counter
   container : @types.ContainerID
   content : InnerContent
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn Op::new(

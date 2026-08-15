@@ -2,7 +2,7 @@
 // Counter state stores the current numeric value.
 pub struct CounterState {
   mut value : Double
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn CounterState::new() -> CounterState {

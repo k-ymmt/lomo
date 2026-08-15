@@ -12,7 +12,7 @@ pub fn encode_snapshot(
   state : @state.DocState,
   changes : Array[@oplog.Change],
 ) -> Result[Bytes, @types.LoroError] {
-  let buf = @buffer.new()
+  let buf = Buffer()
   buf.write_bytes(MAGIC_SNAPSHOT)
   buf.write_byte(VERSION)
   let containers = state.container_items()
@@ -85,7 +85,7 @@ fn encode_changes_with_magic(
   changes : Array[@oplog.Change],
   magic : Bytes,
 ) -> Result[Bytes, @types.LoroError] {
-  let buf = @buffer.new()
+  let buf = Buffer()
   buf.write_bytes(magic)
   buf.write_byte(VERSION)
   write_uvarint(buf, changes.length().to_uint64())
@@ -539,7 +539,7 @@ pub fn write_value(
 pub fn encode_value(
   value : @types.LoroValue,
 ) -> Result[Bytes, @types.LoroError] {
-  let buf = @buffer.new()
+  let buf = Buffer()
   match write_loro_value(buf, value) {
     Ok(_) => Ok(buf.to_bytes())
     Err(err) => Err(err)

@@ -2,7 +2,7 @@
 // Map container handler for local edits.
 pub struct MapHandler {
   id : @types.ContainerID
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn MapHandler::new(id : @types.ContainerID) -> MapHandler {

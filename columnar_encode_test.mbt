@@ -4,7 +4,7 @@ test "columnar bool rle roundtrip" {
   let bytes = @encoding.encode_bool_rle(values)
   let decoded = match @encoding.decode_bool_rle(bytes) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   assert_eq(decoded, values)
 }
@@ -15,7 +15,7 @@ test "columnar rle u32 roundtrip" {
   let bytes = @encoding.encode_rle_u32(values)
   let decoded = match @encoding.decode_rle_u32(bytes) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   assert_eq(decoded, values)
 }
@@ -26,7 +26,7 @@ test "columnar delta rle roundtrip" {
   let bytes = @encoding.encode_delta_rle_u32(values)
   let decoded = match @encoding.decode_delta_rle_u32(bytes) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   assert_eq(decoded, values)
 }
@@ -38,7 +38,7 @@ test "columnar delta-of-delta roundtrip" {
   let (decoded, rest) = match
     @encoding.take_n_delta_of_delta_i64(bytes, values.length()) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard rest.length() == 0 else { fail("delta-of-delta trailing bytes") }
   assert_eq(decoded, values)

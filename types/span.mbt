@@ -3,7 +3,7 @@
 pub struct CounterSpan {
   start : Counter
   end : Counter
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub fn CounterSpan::new(start : Counter, end : Counter) -> CounterSpan {
@@ -39,7 +39,7 @@ pub fn CounterSpan::contains(self : CounterSpan, counter : Counter) -> Bool {
 pub struct IdSpan {
   peer : PeerID
   counter : CounterSpan
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub fn IdSpan::new(peer : PeerID, start : Counter, end : Counter) -> IdSpan {

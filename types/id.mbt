@@ -12,20 +12,20 @@ pub type Lamport = UInt
 pub struct ID {
   peer : PeerID
   counter : Counter
-} derive(Show, Eq, Hash)
+} derive(Debug, Eq, Hash)
 
 ///|
 pub struct IdLp {
   lamport : Lamport
   peer : PeerID
-} derive(Show, Eq, Hash)
+} derive(Debug, Eq, Hash)
 
 ///|
 pub struct IdFull {
   peer : PeerID
   lamport : Lamport
   counter : Counter
-} derive(Show, Eq, Hash)
+} derive(Debug, Eq, Hash)
 
 ///|
 pub fn ID::new(peer : PeerID, counter : Counter) -> ID {

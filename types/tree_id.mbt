@@ -3,14 +3,14 @@
 pub(all) struct TreeID {
   peer : PeerID
   counter : Counter
-} derive(Show, Eq, Hash)
+} derive(Debug, Eq, Hash)
 
 ///|
 pub(all) enum TreeParentId {
   Root
   Deleted
   Node(TreeID)
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 const DELETED_TREE_PEER : UInt64 = 0xffffffffffffffffUL

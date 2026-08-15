@@ -7,7 +7,7 @@ pub struct TextElem {
   // insertions at the same gap must be ordered as runs, not per character.
   run_id : @types.IdFull
   deleted_by : Array[@types.ID]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub struct StyleSpan {
@@ -16,7 +16,7 @@ pub struct StyleSpan {
   key : String
   value : @types.LoroValue
   expand : @types.ExpandType
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn StyleSpan::new(
@@ -58,7 +58,7 @@ pub fn StyleSpan::expand(self : StyleSpan) -> @types.ExpandType {
 pub(all) enum AnchorType {
   Start
   End
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub(all) struct StyleOp {
@@ -66,18 +66,18 @@ pub(all) struct StyleOp {
   key : String
   value : @types.LoroValue
   info : Int
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub(all) enum RichtextElem {
   Text(TextElem)
   Anchor(style~ : StyleOp, anchor~ : AnchorType)
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub struct TextState {
   elems : Array[RichtextElem]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn TextState::new() -> TextState {
@@ -270,9 +270,9 @@ pub fn TextState::raw_elems(self : TextState) -> Array[RichtextElem] {
 ///|
 pub fn TextState::styles(self : TextState) -> Array[StyleSpan] {
   let spans : Array[StyleSpan] = []
-  let active : Map[String, Array[StyleOp]] = {}
-  let mut current : Map[String, StyleOp] = {}
-  let open : Map[String, (Int, StyleOp)] = {}
+  let active : Map[String, Array[StyleOp]] = Map([])
+  let mut current : Map[String, StyleOp] = Map([])
+  let open : Map[String, (Int, StyleOp)] = Map([])
   let mut text_pos = 0
   for elem in self.elems {
     match elem {
@@ -297,7 +297,7 @@ pub fn TextState::styles(self : TextState) -> Array[StyleSpan] {
       }
       RichtextElem::Text(text) => if !text_is_visible(text) { continue }
     }
-    let next : Map[String, StyleOp] = {}
+    let next : Map[String, StyleOp] = Map([])
     for key, list in active {
       match best_style(list) {
         Some(best) => if !value_is_null(best.value) { next[key] = best }
@@ -815,7 +815,7 @@ pub fn TextState::delete_by_id(
 fn attrs_from_active(
   active : Map[String, Array[StyleOp]],
 ) -> Map[String, @types.LoroValue] {
-  let attrs : Map[String, @types.LoroValue] = {}
+  let attrs : Map[String, @types.LoroValue] = Map([])
   for key, list in active {
     match best_style(list) {
       Some(best) => if !value_is_null(best.value) { attrs[key] = best.value }
@@ -828,7 +828,7 @@ fn attrs_from_active(
 ///|
 pub fn TextState::to_richtext_value(self : TextState) -> @types.LoroValue {
   let deltas : Array[@types.LoroValue] = []
-  let active : Map[String, Array[StyleOp]] = {}
+  let active : Map[String, Array[StyleOp]] = Map([])
   let mut sb = StringBuilder::new()
   let mut has_text = false
   let mut current_attrs : Map[String, @types.LoroValue]? = None
@@ -895,10 +895,10 @@ fn richtext_delta(
   text : String,
   attrs : Map[String, @types.LoroValue],
 ) -> @types.LoroValue {
-  let map : Map[String, @types.LoroValue] = {}
+  let map : Map[String, @types.LoroValue] = Map([])
   map["insert"] = @types.LoroValue::String(text)
   if attrs.length() > 0 {
-    let attributes : Map[String, @types.LoroValue] = {}
+    let attributes : Map[String, @types.LoroValue] = Map([])
     for k, v in attrs {
       attributes[k] = v
     }

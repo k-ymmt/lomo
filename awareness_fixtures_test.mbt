@@ -5,7 +5,7 @@ fn[T] aw_expect_ok(
 ) -> T raise {
   match res {
     Ok(value) => value
-    Err(err) => fail("\{label} failed: \{err}")
+    Err(err) => fail("\{label} failed: \{Repr(err)}")
   }
 }
 

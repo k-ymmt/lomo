@@ -13,7 +13,7 @@ pub enum LoroValueKind {
   List
   Map
   ContainerType
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub fn LoroValueKind::from_u8(kind : Byte) -> LoroValueKind? {
@@ -68,7 +68,7 @@ pub enum LoroOpValueKind {
   ListSet
   RawTreeMove
   Future(Byte)
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub fn LoroOpValueKind::from_u8(kind : Byte) -> LoroOpValueKind {
@@ -125,7 +125,7 @@ pub struct LoroMarkStart {
   key : String
   value : @types.LoroValue
   info : Byte
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub struct LoroRawTreeMove {
@@ -135,7 +135,7 @@ pub struct LoroRawTreeMove {
   is_parent_null : Bool
   parent_peer_idx : Int
   parent_cnt : Int
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub struct LoroEncodedTreeMove {
@@ -143,7 +143,7 @@ pub struct LoroEncodedTreeMove {
   is_parent_null : Bool
   parent_idx : Int
   position_idx : Int
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub enum LoroOpValue {
@@ -165,7 +165,7 @@ pub enum LoroOpValue {
   ListMove(from~ : Int, from_idx~ : Int, lamport~ : UInt)
   ListSet(peer_idx~ : Int, lamport~ : UInt, value~ : @types.LoroValue)
   Future(kind~ : Byte, data~ : Bytes)
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub struct LoroValueReader {
@@ -185,7 +185,7 @@ pub fn LoroValueReader::remaining(self : LoroValueReader) -> Int {
 
 ///|
 pub fn LoroValueReader::remaining_bytes(self : LoroValueReader) -> Bytes {
-  self.bytes.sub(start=self.pos, end=self.bytes.length()).to_bytes()
+  self.bytes[self.pos:self.bytes.length()].to_owned()
 }
 
 ///|
@@ -209,7 +209,7 @@ fn LoroValueReader::read_bytes(
   if len < 0 || end > self.bytes.length() {
     return Err(@types.LoroError::DecodeError("unexpected EOF"))
   }
-  let out = self.bytes.sub(start=self.pos, end~).to_bytes()
+  let out = self.bytes[self.pos:end].to_owned()
   self.pos = end
   Ok(out)
 }
@@ -348,7 +348,7 @@ pub fn LoroValueReader::read_str(
     Err(err) => return Err(err)
   }
   let view = bytes[:]
-  Ok(@encoding/utf8.decode(view)) catch {
+  Ok(@utf8.decode(view)) catch {
     _ => Err(@types.LoroError::DecodeError("invalid utf8"))
   }
 }
@@ -454,7 +454,7 @@ pub fn LoroValueReader::read_value_content(
       if len > MAX_COLLECTION_SIZE {
         return Err(@types.LoroError::DecodeError("collection too large"))
       }
-      let out : Map[String, @types.LoroValue] = {}
+      let out : Map[String, @types.LoroValue] = Map([])
       for _i = 0; _i < len; _i = _i + 1 {
         let key_idx = match self.read_usize() {
           Ok(v) => v
@@ -710,7 +710,7 @@ pub struct LoroValueWriter {
 
 ///|
 pub fn LoroValueWriter::new() -> LoroValueWriter {
-  LoroValueWriter::{ buf: @buffer.new() }
+  LoroValueWriter::{ buf: Buffer() }
 }
 
 ///|
@@ -819,7 +819,7 @@ pub fn LoroValueWriter::write_str(
   self : LoroValueWriter,
   value : String,
 ) -> Unit {
-  let bytes = @encoding/utf8.encode(value)
+  let bytes = @utf8.encode(value)
   self.write_binary(bytes)
 }
 

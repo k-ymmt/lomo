@@ -3,12 +3,12 @@
 pub struct Elem {
   v : @types.LoroValue
   id : @types.IdFull
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub struct ListState {
   list : Array[Elem]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn ListState::new() -> ListState {

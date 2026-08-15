@@ -5,7 +5,7 @@ pub(all) enum ExpandType {
   After
   Both
   NoExpand
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub fn ExpandType::expand_before(self : ExpandType) -> Bool {
@@ -60,7 +60,7 @@ pub fn ExpandType::to_info(self : ExpandType) -> Int {
 ///|
 pub struct StyleConfig {
   expand : ExpandType
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub fn StyleConfig::new() -> StyleConfig {
@@ -76,11 +76,11 @@ pub fn StyleConfig::with_expand(expand : ExpandType) -> StyleConfig {
 pub struct StyleConfigMap {
   map : Map[String, StyleConfig]
   mut default_style : StyleConfig?
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn StyleConfigMap::new() -> StyleConfigMap {
-  StyleConfigMap::{ map: Map::new(), default_style: None }
+  StyleConfigMap::{ map: Map([]), default_style: None }
 }
 
 ///|

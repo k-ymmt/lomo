@@ -2,7 +2,7 @@
 // Text container handler for local edits.
 pub struct TextHandler {
   id : @types.ContainerID
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn TextHandler::new(id : @types.ContainerID) -> TextHandler {

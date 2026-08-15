@@ -57,7 +57,7 @@ fn lz4_encode_block(bytes : Bytes) -> Bytes {
   for i = 0; i < LZ4_HASH_SIZE; i = i + 1 {
     dict.push(-1)
   }
-  let buf = @buffer.new()
+  let buf = Buffer()
   let mut anchor = 0
   let mut idx = 0
   while idx + LZ4_MIN_MATCH <= len {
@@ -87,7 +87,7 @@ fn lz4_encode_block(bytes : Bytes) -> Bytes {
           lz4_write_len(buf, literal_len - 15)
         }
         if literal_len > 0 {
-          let literal_bytes = bytes.sub(start=anchor, end=idx).to_bytes()
+          let literal_bytes = bytes[anchor:idx].to_owned()
           buf.write_bytes(literal_bytes)
         }
         let offset = idx - prev
@@ -111,7 +111,7 @@ fn lz4_encode_block(bytes : Bytes) -> Bytes {
     lz4_write_len(buf, literal_len - 15)
   }
   if literal_len > 0 {
-    let literal_bytes = bytes.sub(start=anchor, end=len).to_bytes()
+    let literal_bytes = bytes[anchor:len].to_owned()
     buf.write_bytes(literal_bytes)
   }
   buf.to_bytes()
@@ -126,7 +126,7 @@ fn lz4_frame_header_checksum(flg : Byte, bd : Byte) -> Byte {
 
 ///|
 fn lz4_encode_frame(bytes : Bytes) -> Bytes {
-  let buf = @buffer.new()
+  let buf = Buffer()
   lz4_write_u32_le(buf, LZ4_FRAME_MAGIC)
   buf.write_byte(LZ4_FRAME_FLG)
   buf.write_byte(LZ4_FRAME_BD)
@@ -139,7 +139,7 @@ fn lz4_encode_frame(bytes : Bytes) -> Bytes {
     } else {
       remain
     }
-    let chunk = bytes.sub(start=pos, end=pos + chunk_len).to_bytes()
+    let chunk = bytes[pos:pos + chunk_len].to_owned()
     let compressed = lz4_encode_block(chunk)
     if compressed.length() < chunk.length() {
       lz4_write_u32_le(buf, compressed.length().reinterpret_as_uint())

@@ -13,7 +13,7 @@ pub(all) enum ListOp {
     value~ : @types.LoroValue
   )
   StyleEnd
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub(all) enum InnerListOp {
@@ -35,21 +35,21 @@ pub(all) enum InnerListOp {
     value~ : @types.LoroValue
   )
   StyleEnd
-} derive(Show)
+} derive(Debug)
 
 ///|
 // Delete span allows reversed spans for efficient merging.
 pub struct DeleteSpan {
   pos : Int
   signed_len : Int
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 // Delete span with its starting op id.
 pub struct DeleteSpanWithId {
   id_start : @types.ID
   span : DeleteSpan
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub fn DeleteSpan::new(pos : Int, len : Int) -> DeleteSpan {

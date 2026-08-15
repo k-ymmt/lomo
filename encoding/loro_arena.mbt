@@ -253,13 +253,13 @@ fn decode_positions_from_parts(
     if prefix_len < 0 {
       return Err(@types.LoroError::DecodeError("invalid prefix length"))
     }
-    let buf = @buffer.new()
+    let buf = Buffer()
     if i > 0 {
       let prev = positions[i - 1]
       if prefix_len > prev.length() {
         return Err(@types.LoroError::DecodeError("prefix out of range"))
       }
-      buf.write_bytes(prev.sub(start=0, end=prefix_len).to_bytes())
+      buf.write_bytes(prev[0:prefix_len].to_owned())
     }
     buf.write_bytes(rest[i])
     positions.push(buf.to_bytes())
@@ -288,7 +288,7 @@ fn collect_position_parts(
       }
     }
     prefixes.push(prefix)
-    let rest = current.sub(start=prefix, end=current.length()).to_bytes()
+    let rest = current[prefix:current.length()].to_owned()
     rests.push(rest)
   }
   (prefixes, rests)

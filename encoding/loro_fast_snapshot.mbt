@@ -79,7 +79,7 @@ pub fn encode_loro_snapshot_body(
     Err(err) => return Err(err)
   }
   let shallow_bytes : Bytes = b""
-  let buf = @buffer.new()
+  let buf = Buffer()
   write_u32_le(buf, oplog_bytes.length().reinterpret_as_uint())
   buf.write_bytes(oplog_bytes)
   write_u32_le(buf, state_bytes.length().reinterpret_as_uint())
@@ -112,7 +112,7 @@ fn encode_loro_change_store(
     KvEntry::{ key: b"vv", value: encode_loro_version_vector(vv) },
     KvEntry::{ key: b"fr", value: encode_loro_frontiers(frontiers) },
   ]
-  let by_peer : Map[@types.PeerID, Array[@oplog.Change]] = {}
+  let by_peer : Map[@types.PeerID, Array[@oplog.Change]] = Map([])
   for change in changes {
     if change.is_empty() {
       continue
@@ -156,7 +156,7 @@ fn encode_loro_change_store(
 
 ///|
 fn encode_change_store_key(peer : @types.PeerID, counter : Int) -> Bytes {
-  let buf = @buffer.new()
+  let buf = Buffer()
   let peer_bytes : Array[Byte] = [
     ((peer >> 56) & 0xFFUL).to_int().to_byte(),
     ((peer >> 48) & 0xFFUL).to_int().to_byte(),

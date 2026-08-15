@@ -22,10 +22,10 @@ test "loro insert simple" {
   doc.set_peer_id(0)
   doc.text_insert(doc.get_text("text"), 0, "hello").unwrap()
   doc.text_insert(doc.get_text("text"), 1, "hx").unwrap()
-  inspect(
+  debug_inspect(
     doc.get_deep_value(),
     content=(
-      #|Map({text: String(hhxello)})
+      #|Map({ "text": String("hhxello") })
     ),
   )
   let doc2 = LoroDoc::new()
@@ -33,16 +33,16 @@ test "loro insert simple" {
   doc2.text_insert(doc2.get_text("text"), 0, "world").unwrap()
   doc.import_updates(doc2.export_updates().unwrap()).unwrap()
   doc2.import_updates(doc.export_updates().unwrap()).unwrap()
-  inspect(
+  debug_inspect(
     doc.get_deep_value(),
     content=(
-      #|Map({text: String(hhxelloworld)})
+      #|Map({ "text": String("hhxelloworld") })
     ),
   )
-  inspect(
+  debug_inspect(
     doc2.get_deep_value(),
     content=(
-      #|Map({text: String(hhxelloworld)})
+      #|Map({ "text": String("hhxelloworld") })
     ),
   )
 }
@@ -56,7 +56,7 @@ fn @types.LoroValue::get_length(
     Map(root) =>
       match root.get(txt) {
         Some(@types.LoroValue::String(s)) => s.length()
-        _ => fail("missing \{txt} \{root}")
+        _ => fail("missing \{txt} \{Repr(root)}")
       }
     _ => fail("not a map")
   }

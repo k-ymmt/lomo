@@ -2,7 +2,7 @@
 pub struct ContainerEvent {
   container : @types.ContainerID
   diff : Array[@types.LoroValue]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn ContainerEvent::container(self : ContainerEvent) -> @types.ContainerID {
@@ -19,7 +19,7 @@ pub struct EventBatch {
   events : Array[ContainerEvent]
   is_local : Bool
   peer : @types.PeerID
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn EventBatch::events(self : EventBatch) -> Array[ContainerEvent] {

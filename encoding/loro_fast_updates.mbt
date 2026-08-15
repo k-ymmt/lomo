@@ -7,7 +7,7 @@ pub struct LoroChangesHeader {
   counters : Array[Int]
   lamports : Array[@types.Lamport]
   deps_groups : Array[@types.Frontiers]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn decode_loro_updates(
@@ -38,7 +38,7 @@ struct LoroEncodedBlock {
   ops : Bytes
   delete_start_ids : Bytes
   values : Bytes
-} derive(Show)
+} derive(Debug)
 
 ///|
 struct LoroEncodedOp {
@@ -46,14 +46,14 @@ struct LoroEncodedOp {
   prop : Int
   value_type : Byte
   len : Int
-} derive(Show)
+} derive(Debug)
 
 ///|
 struct LoroDeleteStartId {
   peer_idx : Int
   counter : Int
   len : Int
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn decode_loro_updates_body(
@@ -722,9 +722,9 @@ fn decode_change_meta(
       if end > rest.length() {
         return Err(@types.LoroError::DecodeError("commit msg overrun"))
       }
-      let bytes = rest.sub(start=idx, end~).to_bytes()
+      let bytes = rest[idx:end].to_owned()
       let view = bytes[:]
-      let msg = @encoding/utf8.decode(view) catch {
+      let msg = @utf8.decode(view) catch {
         _ =>
           return Err(@types.LoroError::DecodeError("invalid commit msg utf8"))
       }

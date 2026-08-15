@@ -661,7 +661,7 @@ fn DeltaOfDeltaDecoder::finalize(self : DeltaOfDeltaDecoder) -> Bytes {
   if self.index >= self.bits.length() {
     return b""
   }
-  self.bits.sub(start=self.index, end=self.bits.length()).to_bytes()
+  self.bits[self.index:self.bits.length()].to_owned()
 }
 
 ///|
@@ -730,7 +730,7 @@ priv struct BitWriter {
 
 ///|
 fn BitWriter::new() -> BitWriter {
-  BitWriter::{ buf: @buffer.new(), current: 0U, used: 0 }
+  BitWriter::{ buf: Buffer(), current: 0U, used: 0 }
 }
 
 ///|

@@ -12,7 +12,7 @@ pub(all) enum TreeOp {
     position~ : @types.FractionalIndex
   )
   Delete(target~ : @types.TreeID)
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn TreeOp::target(self : TreeOp) -> @types.TreeID {

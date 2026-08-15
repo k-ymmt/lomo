@@ -5,7 +5,7 @@ fn[T] ls_expect_ok(
 ) -> T raise {
   match res {
     Ok(value) => value
-    Err(err) => fail("\{label} failed: \{err}")
+    Err(err) => fail("\{label} failed: \{Repr(err)}")
   }
 }
 
@@ -87,7 +87,7 @@ test "export/import loro snapshot roundtrip" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc1.map_set(root, "title", @types.LoroValue::String("Loro")))
@@ -196,7 +196,7 @@ test "export/import loro snapshot roundtrip" {
   let text2 = doc2.get_text("text")
   let rich = match doc2.text_get_richtext_value(text2) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let delta = ls_expect_list(rich, "richtext")
   guard delta.length() >= 1 else { fail("richtext empty") }

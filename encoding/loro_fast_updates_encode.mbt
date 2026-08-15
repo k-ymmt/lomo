@@ -243,15 +243,15 @@ fn encode_change_meta(
   timestamps : Array[Int64],
   messages : Array[String?],
 ) -> Bytes {
-  let buf = @buffer.new()
+  let buf = Buffer()
   buf.write_bytes(encode_delta_of_delta_i64(timestamps))
   let msg_lens : Array[Int] = []
-  let msg_bytes = @buffer.new()
+  let msg_bytes = Buffer()
   for msg in messages {
     match msg {
       None => msg_lens.push(0)
       Some(text) => {
-        let bytes = @encoding/utf8.encode(text)
+        let bytes = @utf8.encode(text)
         msg_lens.push(bytes.length())
         msg_bytes.write_bytes(bytes)
       }
@@ -292,7 +292,7 @@ fn encode_changes_header(
       header.write_usize(lengths[i])
     }
   }
-  let tail = @buffer.new()
+  let tail = Buffer()
   tail.write_bytes(encode_bool_rle(dep_self))
   tail.write_bytes(encode_rle_u32(deps_len))
   tail.write_bytes(encode_rle_u32(dep_peers))
@@ -312,7 +312,7 @@ fn encode_changes_header(
 fn build_peer_index_map(
   peers : Array[@types.PeerID],
 ) -> Map[@types.PeerID, Int] {
-  let out : Map[@types.PeerID, Int] = {}
+  let out : Map[@types.PeerID, Int] = Map([])
   for i = 0; i < peers.length(); i = i + 1 {
     out[peers[i]] = i
   }
@@ -325,12 +325,12 @@ fn encode_block_for_peer(
   peer : @types.PeerID,
   changes : Array[@oplog.Change],
 ) -> Result[Bytes, @types.LoroError] {
-  let keys_map : Map[String, Int] = {}
+  let keys_map : Map[String, Int] = Map([])
   let keys : Array[String] = []
-  let containers_map : Map[@types.ContainerID, Int] = {}
+  let containers_map : Map[@types.ContainerID, Int] = Map([])
   let containers : Array[@types.ContainerID] = []
   let positions : Array[Bytes] = []
-  let peers_set : Map[@types.PeerID, Bool] = {}
+  let peers_set : Map[@types.PeerID, Bool] = Map([])
   peers_set[peer] = true
   for change in changes {
     for dep in change.deps().iter() {
@@ -750,7 +750,7 @@ pub fn encode_loro_updates_body(
   arena : @arena.SharedArena,
   changes : Array[@oplog.Change],
 ) -> Result[Bytes, @types.LoroError] {
-  let by_peer : Map[@types.PeerID, Array[@oplog.Change]] = {}
+  let by_peer : Map[@types.PeerID, Array[@oplog.Change]] = Map([])
   for change in changes {
     if change.is_empty() {
       continue

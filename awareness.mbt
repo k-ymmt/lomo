@@ -27,7 +27,7 @@ pub enum EphemeralEventTrigger {
   Local
   Import
   Timeout
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub struct EphemeralStoreEvent {
@@ -35,7 +35,7 @@ pub struct EphemeralStoreEvent {
   added : Array[String]
   updated : Array[String]
   removed : Array[String]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn EphemeralStoreEvent::by(
@@ -113,7 +113,7 @@ pub fn EphemeralStore::new(timeout_ms : UInt64) -> EphemeralStore {
   EphemeralStore::{
     timeout_ms,
     next_sub_id: 1,
-    states: Map::new(),
+    states: Map([]),
     local_subs: [],
     subs: [],
   }
@@ -239,7 +239,7 @@ pub fn EphemeralStore::get(
 pub fn EphemeralStore::get_all_states(
   self : EphemeralStore,
 ) -> Map[String, @types.LoroValue] {
-  let out : Map[String, @types.LoroValue] = {}
+  let out : Map[String, @types.LoroValue] = Map([])
   for key, record in self.states {
     match record.value {
       Some(value) => out[key] = value
@@ -265,7 +265,7 @@ pub fn EphemeralStore::keys(self : EphemeralStore) -> Array[String] {
 pub fn EphemeralStore::remove_outdated(self : EphemeralStore) -> Unit {
   let now = now_ms()
   let removed : Array[String] = []
-  let next : Map[String, EphemeralRecord] = {}
+  let next : Map[String, EphemeralRecord] = Map([])
   for key, record in self.states {
     if is_expired(record.updated_at, now, self.timeout_ms) {
       match record.value {
@@ -435,7 +435,7 @@ fn is_expired(updated_at : UInt64, now : UInt64, timeout_ms : UInt64) -> Bool {
 
 ///|
 fn encode_entries(entries : Array[(String, EphemeralRecord)]) -> Bytes {
-  let buf = @buffer.new()
+  let buf = Buffer()
   let filtered : Array[(UInt64, Int64, @types.LoroValue)] = []
   for entry in entries {
     let (key, record) = entry
@@ -504,7 +504,7 @@ fn decode_entries(
 
 ///|
 fn parse_peer_id(key : String) -> UInt64? {
-  let value : UInt64 = @strconv.parse_uint64(key[:]) catch { _ => return None }
+  let value : UInt64 = @string.parse_uint64(key[:]) catch { _ => return None }
   Some(value)
 }
 
@@ -639,7 +639,7 @@ fn read_awareness_value(
       Ok(value) => value.to_int()
       Err(err) => return Err(err)
     }
-    let map : Map[String, @types.LoroValue] = {}
+    let map : Map[String, @types.LoroValue] = Map([])
     for i = 0; i < count; i = i + 1 {
       let key = match @encoding.read_string(reader) {
         Ok(value) => value

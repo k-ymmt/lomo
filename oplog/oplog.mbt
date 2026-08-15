@@ -11,7 +11,7 @@ pub struct OpLog {
 pub fn OpLog::new() -> OpLog {
   OpLog::{
     dag: AppDag::new(),
-    changes: Map::new(),
+    changes: Map([]),
     change_order: [],
     pending_changes: PendingChanges::new(),
   }
@@ -99,7 +99,7 @@ pub fn OpLog::frontiers_to_vv(
   frontiers : @types.Frontiers,
 ) -> Result[@types.VersionVector, @types.LoroError] {
   let vv = @types.VersionVector::new()
-  let visited : Map[@types.ID, Bool] = {}
+  let visited : Map[@types.ID, Bool] = Map([])
   let stack : Array[@types.ID] = []
   for id in frontiers.iter() {
     stack.push(id)
@@ -134,7 +134,7 @@ pub fn OpLog::vv_to_frontiers(
   self : OpLog,
   vv : @types.VersionVector,
 ) -> @types.Frontiers {
-  let candidates : Map[@types.ID, Bool] = {}
+  let candidates : Map[@types.ID, Bool] = Map([])
   let included : Array[Change] = []
   for change_id in self.change_order {
     match self.changes.get(change_id) {

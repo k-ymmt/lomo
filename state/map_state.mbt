@@ -4,7 +4,7 @@ pub struct MapValue {
   value : @types.LoroValue?
   lamport : @types.Lamport
   peer : @types.PeerID
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn MapValue::new(
@@ -19,11 +19,11 @@ pub fn MapValue::new(
 pub struct MapState {
   entries : Map[String, MapValue]
   child_containers : Map[@types.ContainerID, String]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn MapState::new() -> MapState {
-  MapState::{ entries: Map::new(), child_containers: Map::new() }
+  MapState::{ entries: Map([]), child_containers: Map([]) }
 }
 
 ///|
@@ -73,7 +73,7 @@ pub fn MapState::delete(
 
 ///|
 pub fn MapState::to_value(self : MapState) -> @types.LoroValue {
-  let out : Map[String, @types.LoroValue] = {}
+  let out : Map[String, @types.LoroValue] = Map([])
   for key, map_value in self.entries {
     match map_value.value {
       Some(v) => out[key] = v

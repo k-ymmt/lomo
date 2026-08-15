@@ -10,7 +10,7 @@ pub(all) enum LoroValue {
   List(Array[LoroValue])
   Map(Map[String, LoroValue])
   Container(ContainerID)
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn LoroValue::is_container(self : LoroValue) -> Bool {

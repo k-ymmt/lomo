@@ -7,7 +7,7 @@ test "basic list/map/text edits" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
@@ -49,7 +49,7 @@ test "export/import updates" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc1.list_push(list, @types.LoroValue::I64(42)))
@@ -57,12 +57,12 @@ test "export/import updates" {
   ensure_ok(doc1.text_insert(text, 0, "sync"))
   let bytes = match doc1.export_updates() {
     Ok(b) => b
-    Err(err) => fail("export failed: \{err}")
+    Err(err) => fail("export failed: \{Repr(err)}")
   }
   let doc2 = LoroDoc::new()
   match doc2.import_updates(bytes) {
     Ok(_) => ()
-    Err(err) => fail("import failed: \{err}")
+    Err(err) => fail("import failed: \{Repr(err)}")
   }
   let value = doc2.get_deep_value()
   match value {
@@ -99,7 +99,7 @@ test "transaction batches ops" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.begin_transaction())
@@ -109,11 +109,11 @@ test "transaction batches ops" {
   ensure_ok(doc.commit_transaction())
   let bytes = match doc.export_updates() {
     Ok(b) => b
-    Err(err) => fail("export failed: \{err}")
+    Err(err) => fail("export failed: \{Repr(err)}")
   }
   let decoded = match @encoding.decode_changes(bytes) {
     Ok(changes) => changes
-    Err(err) => fail("decode failed: \{err}")
+    Err(err) => fail("decode failed: \{Repr(err)}")
   }
   guard decoded.length() == 1 else { fail("expected one change") }
   guard decoded[0].ops.length() == 3 else { fail("expected three ops") }
@@ -134,17 +134,17 @@ test "commit meta encode decode" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
   let bytes = match doc.export_updates() {
     Ok(b) => b
-    Err(err) => fail("export failed: \{err}")
+    Err(err) => fail("export failed: \{Repr(err)}")
   }
   let decoded = match @encoding.decode_changes(bytes) {
     Ok(changes) => changes
-    Err(err) => fail("decode failed: \{err}")
+    Err(err) => fail("decode failed: \{Repr(err)}")
   }
   guard decoded.length() == 1 else { fail("expected one change") }
   guard decoded[0].commit_msg == Some("explicit") else {
@@ -162,7 +162,7 @@ test "undo excludes origin prefix" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   doc.set_next_commit_origin(Some("sys/auto"))
@@ -174,7 +174,7 @@ test "undo excludes origin prefix" {
   match undo.undo() {
     Ok(true) => ()
     Ok(false) => fail("undo returned false")
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let value = doc.get_deep_value()
   match value {
@@ -201,7 +201,7 @@ test "subscribe root events" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
@@ -217,7 +217,7 @@ test "ephemeral store encode apply" {
   let store2 = EphemeralStore::new(1000)
   match store2.apply(bytes) {
     Ok(_) => ()
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   match store2.get("1") {
     Some(@types.LoroValue::I64(1)) => ()
@@ -245,7 +245,7 @@ test "undo redo list" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
@@ -254,7 +254,7 @@ test "undo redo list" {
   match undo.undo() {
     Ok(true) => ()
     Ok(false) => fail("undo returned false")
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let value = doc.get_deep_value()
   match value {
@@ -270,7 +270,7 @@ test "undo redo list" {
   match undo.redo() {
     Ok(true) => ()
     Ok(false) => fail("redo returned false")
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let value2 = doc.get_deep_value()
   match value2 {
@@ -292,13 +292,13 @@ test "import bytes accepts updates" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc1.text_insert(text, 0, "bytes"))
   let bytes = match doc1.export_updates() {
     Ok(b) => b
-    Err(err) => fail("export failed: \{err}")
+    Err(err) => fail("export failed: \{Repr(err)}")
   }
   let doc2 = LoroDoc::new()
   ensure_ok(doc2.import_bytes(bytes))
@@ -320,13 +320,13 @@ test "export/import snapshot alias" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc1.text_insert(text, 0, "snap"))
   let bytes = match doc1.export_bytes(@types.ExportMode::Snapshot) {
     Ok(b) => b
-    Err(err) => fail("export failed: \{err}")
+    Err(err) => fail("export failed: \{Repr(err)}")
   }
   let doc2 = LoroDoc::new()
   match doc2.import_updates(bytes) {
@@ -352,14 +352,14 @@ test "snapshot preserves updates-from history" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc1.list_push(list, @types.LoroValue::I64(1)))
   ensure_ok(doc1.list_push(list, @types.LoroValue::I64(2)))
   let snapshot = match doc1.export_bytes(@types.ExportMode::Snapshot) {
     Ok(b) => b
-    Err(err) => fail("export failed: \{err}")
+    Err(err) => fail("export failed: \{Repr(err)}")
   }
   let doc2 = LoroDoc::new()
   ensure_ok(doc2.import_bytes(snapshot))
@@ -367,7 +367,7 @@ test "snapshot preserves updates-from history" {
   ensure_ok(doc1.list_push(list, @types.LoroValue::I64(3)))
   let delta = match doc1.export_updates_from(Some(vv)) {
     Ok(b) => b
-    Err(err) => fail("export failed: \{err}")
+    Err(err) => fail("export failed: \{Repr(err)}")
   }
   ensure_ok(doc2.import_updates(delta))
   let value = doc2.get_deep_value()
@@ -398,21 +398,21 @@ test "export updates from version" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc1.list_push(list, @types.LoroValue::I64(1)))
   let doc2 = LoroDoc::new()
   let initial = match doc1.export_updates() {
     Ok(b) => b
-    Err(err) => fail("export failed: \{err}")
+    Err(err) => fail("export failed: \{Repr(err)}")
   }
   ensure_ok(doc2.import_updates(initial))
   let vv = doc2.version()
   ensure_ok(doc1.list_push(list, @types.LoroValue::I64(2)))
   let delta = match doc1.export_updates_from(Some(vv)) {
     Ok(b) => b
-    Err(err) => fail("export failed: \{err}")
+    Err(err) => fail("export failed: \{Repr(err)}")
   }
   ensure_ok(doc2.import_updates(delta))
   let value = doc2.get_deep_value()
@@ -439,7 +439,7 @@ test "checkout at frontiers" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
@@ -470,7 +470,7 @@ test "fork at frontiers" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
@@ -478,7 +478,7 @@ test "fork at frontiers" {
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(2)))
   let forked = match doc.fork_at(f1) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let value = forked.get_deep_value()
   match value {
@@ -504,7 +504,7 @@ test "movable list move and set" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.movable_list_push(list, @types.LoroValue::I64(1)))
@@ -540,23 +540,23 @@ test "tree create move delete" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   let root = match doc.tree_create(tree, None) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let child = match doc.tree_create(tree, Some(root)) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let meta = doc.tree_get_meta(child)
   ensure_ok(doc.map_set(meta, "name", @types.LoroValue::String("child")))
   ensure_ok(doc.tree_move(tree, child, None))
   let value = match doc.tree_get_value_with_meta(tree) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   match value {
     @types.LoroValue::List(items) => {
@@ -585,14 +585,14 @@ test "text richtext mark/unmark" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.text_insert(text, 0, "Hello world!"))
   ensure_ok(doc.text_mark(text, 0, 5, "bold", @types.LoroValue::Bool(true)))
   let value = match doc.text_get_richtext_value(text) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   match value {
     @types.LoroValue::List(items) => {
@@ -633,7 +633,7 @@ test "text richtext mark/unmark" {
   ensure_ok(doc.text_unmark(text, 3, 5, "bold"))
   let value2 = match doc.text_get_richtext_value(text) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   match value2 {
     @types.LoroValue::List(items) => {
@@ -686,7 +686,7 @@ test "text style expand none" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.text_insert(text, 0, "ab"))
@@ -694,7 +694,7 @@ test "text style expand none" {
   ensure_ok(doc.text_insert(text, 2, "X"))
   let value = match doc.text_get_richtext_value(text) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   match value {
     @types.LoroValue::List(items) => {
@@ -749,7 +749,7 @@ test "text utf8/utf16 ranges" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.text_insert(text, 0, "A😀B"))
@@ -763,7 +763,7 @@ test "text utf8/utf16 ranges" {
   )
   let value = match doc.text_get_richtext_value(text) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   match value {
     @types.LoroValue::List(items) => {
@@ -816,17 +816,17 @@ test "text utf8/utf16 ranges" {
   }
   let slice16 = match doc.text_slice_utf16(text, 1, 2) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   assert_eq(slice16, "😀")
   let slice8 = match doc.text_slice_utf8(text, 1, 4) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   assert_eq(slice8, "😀")
   let plain = match doc.text_to_string(text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   assert_eq(plain, "A😀B")
 }
@@ -838,13 +838,13 @@ test "text utf8/utf16 insert on empty" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.text_insert_utf16(text, 0, "Hello"))
   let plain = match doc.text_to_string(text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   assert_eq(plain, "Hello")
   let doc2 = LoroDoc::new()
@@ -852,7 +852,7 @@ test "text utf8/utf16 insert on empty" {
   ensure_ok(doc2.text_insert_utf8(text2, 0, "World"))
   let plain2 = match doc2.text_to_string(text2) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   assert_eq(plain2, "World")
 }
@@ -864,7 +864,7 @@ test "text utf8/utf16 invalid offsets" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.text_insert(text, 0, "A😀B"))
@@ -910,18 +910,18 @@ test "nested container insert" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   let map_text_id = match
     doc.map_insert_container(map, "text", @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let list_text_id = match
     doc.list_insert_container(list, 0, @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let map_text = doc.container_text(map_text_id)
   let list_text = doc.container_text(list_text_id)
@@ -929,11 +929,11 @@ test "nested container insert" {
   ensure_ok(doc.text_insert(list_text, 0, "list"))
   let map_value = match doc.text_to_string(map_text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let list_value = match doc.text_to_string(list_text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   assert_eq(map_value, "map")
   assert_eq(list_value, "list")
@@ -947,18 +947,18 @@ test "deep value nested containers" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   let map_text_id = match
     doc.map_get_or_create_container(map, "text", @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let list_text_id = match
     doc.list_push_container(list, @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let map_text = doc.container_text(map_text_id)
   let list_text = doc.container_text(list_text_id)
@@ -997,12 +997,12 @@ test "list get or create container" {
   let first_id = match
     doc.list_get_or_create_container(list, 0, @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let second_id = match
     doc.list_get_or_create_container(list, 0, @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard first_id == second_id else { fail("expected same container") }
 }
@@ -1014,13 +1014,13 @@ test "deep value cycle guard" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   let list_id = match
     doc.map_get_or_create_container(map, "list", @types.ContainerType::List) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let list = doc.container_list(list_id)
   ensure_ok(
@@ -1054,24 +1054,24 @@ test "tree meta nested containers" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   let root = match doc.tree_create(tree, None) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let meta = doc.tree_get_meta(root)
   let list_id = match
     doc.map_get_or_create_container(meta, "items", @types.ContainerType::List) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let list = doc.container_list(list_id)
   let text_id = match
     doc.list_push_container(list, @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let text = doc.container_text(text_id)
   ensure_ok(doc.text_insert(text, 0, "hi"))
@@ -1116,7 +1116,7 @@ test "container type mismatch errors" {
   let text_id = match
     doc.map_get_or_create_container(map, "child", @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let _ = text_id
   match
@@ -1127,7 +1127,7 @@ test "container type mismatch errors" {
   let list_text_id = match
     doc.list_get_or_create_container(list, 0, @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let _ = list_text_id
   match doc.list_get_or_create_container(list, 0, @types.ContainerType::Map) {
@@ -1136,7 +1136,7 @@ test "container type mismatch errors" {
   }
   match doc.list_insert(list, 1, @types.LoroValue::I64(1)) {
     Ok(_) => ()
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   match doc.list_get_or_create_container(list, 1, @types.ContainerType::Text) {
     Ok(_) => fail("expected list non-container error")
@@ -1152,13 +1152,13 @@ test "deep value empty containers" {
   let text_id = match
     doc.map_insert_container(map, "text", @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let _ = text_id
   let list_id = match
     doc.list_push_container(list, @types.ContainerType::List) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let _ = list_id
   let value = doc.get_deep_value()
@@ -1196,16 +1196,16 @@ test "tree delete deep value" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   let root = match doc.tree_create(tree, None) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let child = match doc.tree_create(tree, Some(root)) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   ensure_ok(doc.tree_delete(tree, child))
   let value = doc.get_deep_value()
@@ -1253,13 +1253,13 @@ test "deep value removed containers" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   let map_text_id = match
     doc.map_insert_container(map, "text", @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let map_text = doc.container_text(map_text_id)
   ensure_ok(doc.text_insert(map_text, 0, "gone"))
@@ -1267,12 +1267,12 @@ test "deep value removed containers" {
   let list_keep_id = match
     doc.list_push_container(list, @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let list_gone_id = match
     doc.list_push_container(list, @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let list_keep = doc.container_text(list_keep_id)
   let list_gone = doc.container_text(list_gone_id)
@@ -1310,14 +1310,14 @@ test "text diff alias" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.text_insert(text, 0, "Hello"))
   ensure_ok(doc.text_mark(text, 0, 5, "bold", @types.LoroValue::Bool(true)))
   let diff = match doc.text_diff(text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard diff.length() == 1 else { fail("diff length") }
   match diff[0] {
@@ -1347,14 +1347,14 @@ test "map/list diff output" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.list_push(list, @types.LoroValue::I64(1)))
   ensure_ok(doc.map_set(map, "k", @types.LoroValue::String("v")))
   let list_diff = match doc.list_diff(list) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard list_diff.length() == 1 else { fail("list diff length") }
   match list_diff[0] {
@@ -1373,7 +1373,7 @@ test "map/list diff output" {
   }
   let map_diff = match doc.map_diff(map) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard map_diff.length() == 1 else { fail("map diff length") }
   match map_diff[0] {
@@ -1399,46 +1399,46 @@ test "map/list diff nested containers" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   let map_text_id = match
     doc.map_get_or_create_container(map, "text", @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let map_text = doc.container_text(map_text_id)
   ensure_ok(doc.text_insert(map_text, 0, "hi"))
   let map_list_id = match
     doc.map_get_or_create_container(map, "list", @types.ContainerType::List) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let map_list = doc.container_list(map_list_id)
   let inner_text_id = match
     doc.list_push_container(map_list, @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let inner_text = doc.container_text(inner_text_id)
   ensure_ok(doc.text_insert(inner_text, 0, "lo"))
   let list_text_id = match
     doc.list_push_container(list, @types.ContainerType::Text) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let list_text = doc.container_text(list_text_id)
   ensure_ok(doc.text_insert(list_text, 0, "one"))
   let list_map_id = match
     doc.list_push_container(list, @types.ContainerType::Map) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let list_map = doc.container_map(list_map_id)
   ensure_ok(doc.map_set(list_map, "k", @types.LoroValue::String("v")))
   let map_diff = match doc.map_diff(map) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let mut saw_text = false
   let mut saw_list = false
@@ -1468,7 +1468,7 @@ test "map/list diff nested containers" {
   guard saw_text && saw_list else { fail("missing nested map diff") }
   let list_diff = match doc.list_diff(list) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard list_diff.length() == 1 else { fail("list diff length") }
   match list_diff[0] {
@@ -1502,7 +1502,7 @@ test "movable list diff order" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.movable_list_push(list, @types.LoroValue::I64(1)))
@@ -1511,7 +1511,7 @@ test "movable list diff order" {
   ensure_ok(doc.movable_list_move(list, 0, 2))
   let diff = match doc.movable_list_diff(list) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard diff.length() == 1 else { fail("diff length") }
   match diff[0] {
@@ -1545,7 +1545,7 @@ test "concurrent map/list merge" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc1.map_set(map1, "k", @types.LoroValue::String("a")))
@@ -1554,11 +1554,11 @@ test "concurrent map/list merge" {
   ensure_ok(doc2.list_push(list2, @types.LoroValue::I64(2)))
   let bytes1 = match doc1.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let bytes2 = match doc2.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   ensure_ok(doc1.import_updates(bytes2))
   ensure_ok(doc2.import_updates(bytes1))
@@ -1605,24 +1605,24 @@ test "concurrent text insert merge" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc1.text_insert(text1, 0, "A"))
   ensure_ok(doc2.text_insert(text2, 0, "B"))
   let bytes1 = match doc1.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let bytes2 = match doc2.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   ensure_ok(doc1.import_updates(bytes2))
   ensure_ok(doc2.import_updates(bytes1))
   let value = match doc1.text_to_string(text1) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard value == "AB" || value == "BA" else { fail("unexpected text merge") }
 }
@@ -1638,34 +1638,34 @@ test "concurrent text insert/delete merge" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc1.text_insert(text1, 0, "ABC"))
   let bytes1 = match doc1.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   ensure_ok(doc2.import_updates(bytes1))
   ensure_ok(doc1.text_insert(text1, 1, "X"))
   ensure_ok(doc2.text_delete(text2, 1, 1))
   let bytes1b = match doc1.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let bytes2 = match doc2.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   ensure_ok(doc1.import_updates(bytes2))
   ensure_ok(doc2.import_updates(bytes1b))
   let value1 = match doc1.text_to_string(text1) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let value2 = match doc2.text_to_string(text2) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard value1 == value2 else { fail("text divergence") }
 }
@@ -1681,34 +1681,34 @@ test "concurrent text delete merge" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc1.text_insert(text1, 0, "ABCD"))
   let bytes1 = match doc1.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   ensure_ok(doc2.import_updates(bytes1))
   ensure_ok(doc1.text_delete(text1, 1, 1)) // delete B
   ensure_ok(doc2.text_delete(text2, 2, 1)) // delete C
   let bytes1b = match doc1.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let bytes2 = match doc2.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   ensure_ok(doc1.import_updates(bytes2))
   ensure_ok(doc2.import_updates(bytes1b))
   let value1 = match doc1.text_to_string(text1) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let value2 = match doc2.text_to_string(text2) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard value1 == "AD" && value2 == "AD" else {
     fail("unexpected delete merge")
@@ -1722,14 +1722,14 @@ test "counter increments" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc.counter_add(counter, 1.5))
   ensure_ok(doc.counter_inc(counter, 2))
   let value = match doc.counter_value(counter) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard value == 3.5 else { fail("unexpected counter value") }
 }

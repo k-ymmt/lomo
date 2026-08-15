@@ -28,7 +28,7 @@ fn[T] expect_ok(res : Result[T, @types.LoroError], label : String) -> T? {
   match res {
     Ok(value) => Some(value)
     Err(err) => {
-      println("\{label} failed: \{err}")
+      println("\{label} failed: \{Repr(err)}")
       None
     }
   }

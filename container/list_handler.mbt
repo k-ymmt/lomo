@@ -2,7 +2,7 @@
 // List container handler for local edits.
 pub struct ListHandler {
   id : @types.ContainerID
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn ListHandler::new(id : @types.ContainerID) -> ListHandler {

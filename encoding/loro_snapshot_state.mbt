@@ -196,7 +196,7 @@ fn decode_container_id_key(
       Err(err) => return Err(err)
     }
     let view = name_bytes[:]
-    let name = @encoding/utf8.decode(view) catch {
+    let name = @utf8.decode(view) catch {
       _ => return Err(@types.LoroError::DecodeError("invalid container name"))
     }
     Ok(@types.ContainerID::root(name, container_type))
@@ -248,7 +248,9 @@ fn decode_container_entry(
         Ok(v) => v
         Err(err) =>
           return Err(
-            @types.LoroError::DecodeError("map \{id} decode failed: \{err}"),
+            @types.LoroError::DecodeError(
+              "map \{Repr(id)} decode failed: \{Repr(err)}",
+            ),
           )
       }
       state.set_map_state(id, map_state)
@@ -259,7 +261,9 @@ fn decode_container_entry(
         Ok(v) => v
         Err(err) =>
           return Err(
-            @types.LoroError::DecodeError("list \{id} decode failed: \{err}"),
+            @types.LoroError::DecodeError(
+              "list \{Repr(id)} decode failed: \{Repr(err)}",
+            ),
           )
       }
       state.set_list_state(id, list_state)
@@ -270,7 +274,9 @@ fn decode_container_entry(
         Ok(v) => v
         Err(err) =>
           return Err(
-            @types.LoroError::DecodeError("text \{id} decode failed: \{err}"),
+            @types.LoroError::DecodeError(
+              "text \{Repr(id)} decode failed: \{Repr(err)}",
+            ),
           )
       }
       state.set_text_state(id, text_state)
@@ -282,7 +288,7 @@ fn decode_container_entry(
         Err(err) =>
           return Err(
             @types.LoroError::DecodeError(
-              "movable list \{id} decode failed: \{err}",
+              "movable list \{Repr(id)} decode failed: \{Repr(err)}",
             ),
           )
       }
@@ -294,7 +300,9 @@ fn decode_container_entry(
         Ok(v) => v
         Err(err) =>
           return Err(
-            @types.LoroError::DecodeError("tree \{id} decode failed: \{err}"),
+            @types.LoroError::DecodeError(
+              "tree \{Repr(id)} decode failed: \{Repr(err)}",
+            ),
           )
       }
       state.set_tree_state(id, tree_state)
@@ -305,7 +313,9 @@ fn decode_container_entry(
         Ok(v) => v
         Err(err) =>
           return Err(
-            @types.LoroError::DecodeError("counter \{id} decode failed: \{err}"),
+            @types.LoroError::DecodeError(
+              "counter \{Repr(id)} decode failed: \{Repr(err)}",
+            ),
           )
       }
       state.set_counter_state(id, counter_state)
@@ -336,7 +346,7 @@ fn decode_map_state_snapshot(
     Ok(v) => v
     Err(err) => return Err(err)
   }
-  let none_map : Map[String, Bool] = {}
+  let none_map : Map[String, Bool] = Map([])
   for key in keys_with_none {
     none_map[key] = true
   }
@@ -454,7 +464,7 @@ fn decode_text_state_snapshot(
   let state = @state.TextState::new()
   let mut pos = 0
   let mut mark_idx = 0
-  let open : Map[@types.ID, @state.StyleOp] = {}
+  let open : Map[@types.ID, @state.StyleOp] = Map([])
   for span in encoded.spans {
     if span.peer_idx < 0 || span.peer_idx >= peers.length() {
       return Err(@types.LoroError::DecodeError("invalid text peer index"))
@@ -1250,7 +1260,7 @@ fn encode_container_id_key(id : @types.ContainerID) -> Bytes {
     @types.ContainerID::Root(name~, container_type=_) => {
       let tag = (kind.to_uint() | 0x80U).to_byte()
       writer.write_u8(tag)
-      let name_bytes = @encoding/utf8.encode(name)
+      let name_bytes = @utf8.encode(name)
       writer.write_usize(name_bytes.length())
       writer.write_raw_bytes(name_bytes)
     }
@@ -1358,10 +1368,10 @@ fn encode_container_entry(
 ///|
 fn encode_map_state_snapshot(map_state : @state.MapState) -> Bytes {
   let entries = map_state.entry_items()
-  let map_value : Map[String, @types.LoroValue] = {}
+  let map_value : Map[String, @types.LoroValue] = Map([])
   let keys_with_none : Array[String] = []
-  let peers_map : Map[@types.PeerID, Bool] = {}
-  let entry_map : Map[String, @state.MapValue] = {}
+  let peers_map : Map[@types.PeerID, Bool] = Map([])
+  let entry_map : Map[String, @state.MapValue] = Map([])
   for entry in entries {
     let (key, value) = entry
     entry_map[key] = value
@@ -1385,7 +1395,7 @@ fn encode_map_state_snapshot(map_state : @state.MapState) -> Bytes {
     peers.push(p)
   }
   peers.sort_by((a, b) => if a < b { -1 } else if a > b { 1 } else { 0 })
-  let peer_index : Map[@types.PeerID, Int] = {}
+  let peer_index : Map[@types.PeerID, Int] = Map([])
   for i = 0; i < peers.length(); i = i + 1 {
     peer_index[peers[i]] = i
   }
@@ -1419,7 +1429,7 @@ fn encode_map_state_snapshot(map_state : @state.MapState) -> Bytes {
 fn encode_list_state_snapshot(list_state : @state.ListState) -> Bytes {
   let elems = list_state.elems()
   let values : Array[@types.LoroValue] = []
-  let peers_map : Map[@types.PeerID, Bool] = {}
+  let peers_map : Map[@types.PeerID, Bool] = Map([])
   for elem in elems {
     values.push(elem.v)
     peers_map[elem.id.peer] = true
@@ -1429,7 +1439,7 @@ fn encode_list_state_snapshot(list_state : @state.ListState) -> Bytes {
     peers.push(p)
   }
   peers.sort_by((a, b) => if a < b { -1 } else if a > b { 1 } else { 0 })
-  let peer_index : Map[@types.PeerID, Int] = {}
+  let peer_index : Map[@types.PeerID, Int] = Map([])
   for i = 0; i < peers.length(); i = i + 1 {
     peer_index[peers[i]] = i
   }
@@ -1464,7 +1474,7 @@ fn encode_text_state_snapshot(text_state : @state.TextState) -> Bytes {
   let elems = text_state.raw_elems()
   let text = text_state.plain_text()
   let peers : Array[@types.PeerID] = []
-  let peer_index : Map[@types.PeerID, Int] = {}
+  let peer_index : Map[@types.PeerID, Int] = Map([])
   for elem in elems {
     let peer = match elem {
       @state.RichtextElem::Text(text_elem) => text_elem.id.peer
@@ -1476,7 +1486,7 @@ fn encode_text_state_snapshot(text_state : @state.TextState) -> Bytes {
     }
   }
   let keys : Array[String] = []
-  let key_map : Map[String, Int] = {}
+  let key_map : Map[String, Int] = Map([])
   for elem in elems {
     match elem {
       @state.RichtextElem::Anchor(style~, anchor=_anchor) =>
@@ -1616,7 +1626,7 @@ fn encode_movable_list_state_snapshot(
 ) -> Bytes {
   let elems = list_state.elems()
   let values : Array[@types.LoroValue] = []
-  let peers_map : Map[@types.PeerID, Bool] = {}
+  let peers_map : Map[@types.PeerID, Bool] = Map([])
   for elem in elems {
     values.push(elem.v)
     peers_map[elem.id.peer] = true
@@ -1628,7 +1638,7 @@ fn encode_movable_list_state_snapshot(
     peers.push(p)
   }
   peers.sort_by((a, b) => if a < b { -1 } else if a > b { 1 } else { 0 })
-  let peer_index : Map[@types.PeerID, Int] = {}
+  let peer_index : Map[@types.PeerID, Int] = Map([])
   for i = 0; i < peers.length(); i = i + 1 {
     peer_index[peers[i]] = i
   }
@@ -1727,7 +1737,7 @@ fn encode_tree_state_snapshot(tree_state : @state.TreeState) -> Bytes {
       0
     }
   })
-  let peers_map : Map[@types.PeerID, Bool] = {}
+  let peers_map : Map[@types.PeerID, Bool] = Map([])
   for node in nodes {
     peers_map[node.id.peer] = true
     peers_map[node.last_id.peer] = true
@@ -1737,11 +1747,11 @@ fn encode_tree_state_snapshot(tree_state : @state.TreeState) -> Bytes {
     peers.push(p)
   }
   peers.sort_by((a, b) => if a < b { -1 } else if a > b { 1 } else { 0 })
-  let peer_index : Map[@types.PeerID, Int] = {}
+  let peer_index : Map[@types.PeerID, Int] = Map([])
   for i = 0; i < peers.length(); i = i + 1 {
     peer_index[peers[i]] = i
   }
-  let id_index : Map[@types.TreeID, Int] = {}
+  let id_index : Map[@types.TreeID, Int] = Map([])
   for i = 0; i < nodes.length(); i = i + 1 {
     id_index[nodes[i].id] = i
   }

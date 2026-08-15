@@ -31,7 +31,7 @@ pub enum LoroEncodeMode {
   OutdatedSnapshot
   FastSnapshot
   FastUpdates
-} derive(Show, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub fn LoroEncodeMode::from_u16(value : UInt) -> LoroEncodeMode? {
@@ -76,11 +76,11 @@ pub fn parse_loro_header(
   if bytes.length() < LORO_HEADER_LEN {
     return Err(@types.LoroError::DecodeError("invalid loro header length"))
   }
-  let magic = bytes.sub(start=0, end=4).to_bytes()
+  let magic = bytes[0:4].to_owned()
   if magic != LORO_MAGIC {
     return Err(@types.LoroError::DecodeError("invalid loro magic"))
   }
-  let mode_bytes = bytes.sub(start=20, end=22).to_bytes()
+  let mode_bytes = bytes[20:22].to_owned()
   let mode_raw = (mode_bytes[0].to_uint() << 8) | mode_bytes[1].to_uint()
   let mode = match LoroEncodeMode::from_u16(mode_raw) {
     Some(value) => value
@@ -90,7 +90,7 @@ pub fn parse_loro_header(
   if check_checksum {
     match mode {
       LoroEncodeMode::FastSnapshot | LoroEncodeMode::FastUpdates => {
-        let checksum_body = bytes.sub(start=20, end=bytes.length()).to_bytes()
+        let checksum_body = bytes[20:bytes.length()].to_owned()
         let expected = xxhash32(checksum_body, XXH_SEED)
         let actual = read_u32_le(bytes, 16)
         if expected != actual {
@@ -103,7 +103,7 @@ pub fn parse_loro_header(
         )
     }
   }
-  let body = bytes.sub(start=22, end=bytes.length()).to_bytes()
+  let body = bytes[22:bytes.length()].to_owned()
   Ok((mode, body))
 }
 
@@ -183,7 +183,7 @@ fn write_u32_le(buf : @buffer.Buffer, value : UInt) -> Unit {
 
 ///|
 pub fn build_loro_payload(body : Bytes, mode : LoroEncodeMode) -> Bytes {
-  let buf = @buffer.new()
+  let buf = Buffer()
   buf.write_bytes(LORO_MAGIC)
   for _i = 0; _i < 12; _i = _i + 1 {
     buf.write_byte(0)
@@ -193,7 +193,7 @@ pub fn build_loro_payload(body : Bytes, mode : LoroEncodeMode) -> Bytes {
     ((mode_u16 >> 8) & 0xFFU).reinterpret_as_int().to_byte(),
     (mode_u16 & 0xFFU).reinterpret_as_int().to_byte(),
   ]
-  let checksum_buf = @buffer.new()
+  let checksum_buf = Buffer()
   checksum_buf.write_bytes(mode_bytes)
   checksum_buf.write_bytes(body)
   let checksum = xxhash32(checksum_buf.to_bytes(), XXH_SEED)

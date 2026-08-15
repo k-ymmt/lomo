@@ -16,7 +16,7 @@ pub fn PostcardReader::new(bytes : Bytes) -> PostcardReader {
 
 ///|
 pub fn PostcardWriter::new() -> PostcardWriter {
-  PostcardWriter::{ buf: @buffer.new() }
+  PostcardWriter::{ buf: Buffer() }
 }
 
 ///|
@@ -44,7 +44,7 @@ pub fn PostcardReader::remaining(self : PostcardReader) -> Int {
 
 ///|
 pub fn PostcardReader::remaining_bytes(self : PostcardReader) -> Bytes {
-  self.bytes.sub(start=self.pos, end=self.bytes.length()).to_bytes()
+  self.bytes[self.pos:self.bytes.length()].to_owned()
 }
 
 ///|
@@ -68,7 +68,7 @@ pub fn PostcardReader::read_bytes(
   if len < 0 || end > self.bytes.length() {
     return Err(@types.LoroError::DecodeError("unexpected EOF"))
   }
-  let out = self.bytes.sub(start=self.pos, end~).to_bytes()
+  let out = self.bytes[self.pos:end].to_owned()
   self.pos = end
   Ok(out)
 }
@@ -211,7 +211,7 @@ pub fn PostcardReader::read_string(
     Err(err) => return Err(err)
   }
   let view = bytes[:]
-  Ok(@encoding/utf8.decode(view)) catch {
+  Ok(@utf8.decode(view)) catch {
     _ => Err(@types.LoroError::DecodeError("invalid utf8"))
   }
 }
@@ -314,7 +314,7 @@ pub fn PostcardReader::read_map_loro_value(
     Ok(v) => v
     Err(err) => return Err(err)
   }
-  let out : Map[String, @types.LoroValue] = {}
+  let out : Map[String, @types.LoroValue] = Map([])
   for _i = 0; _i < len; _i = _i + 1 {
     let key = match self.read_string() {
       Ok(v) => v
@@ -583,7 +583,7 @@ pub fn PostcardWriter::write_string(
   self : PostcardWriter,
   value : String,
 ) -> Unit {
-  let bytes = @encoding/utf8.encode(value)
+  let bytes = @utf8.encode(value)
   self.write_bytes_with_len(bytes)
 }
 

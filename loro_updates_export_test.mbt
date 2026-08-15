@@ -5,7 +5,7 @@ fn[T] lu_expect_ok(
 ) -> T raise {
   match res {
     Ok(value) => value
-    Err(err) => fail("\{label} failed: \{err}")
+    Err(err) => fail("\{label} failed: \{Repr(err)}")
   }
 }
 
@@ -87,7 +87,7 @@ test "export/import loro updates roundtrip" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc1.map_set(root, "title", @types.LoroValue::String("Loro")))

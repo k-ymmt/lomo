@@ -5,7 +5,7 @@ fn[T] ogsync_expect_ok(
 ) -> T raise {
   match result {
     Ok(value) => value
-    Err(err) => fail("\{label}: \{err}")
+    Err(err) => fail("\{label}: \{Repr(err)}")
   }
 }
 

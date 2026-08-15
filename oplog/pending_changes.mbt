@@ -3,7 +3,7 @@
 pub enum PendingChange {
   Unknown(Change)
   Known(Change)
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub struct PendingChanges {
@@ -12,7 +12,7 @@ pub struct PendingChanges {
 
 ///|
 pub fn PendingChanges::new() -> PendingChanges {
-  PendingChanges::{ changes: Map::new() }
+  PendingChanges::{ changes: Map([]) }
 }
 
 ///|
@@ -50,7 +50,7 @@ fn push_pending(
   let counter = miss_dep.counter
   let per_peer = match pending.changes.get(peer) {
     Some(map) => map
-    None => Map::new()
+    None => Map([])
   }
   let bucket = match per_peer.get(counter) {
     Some(existing) => existing
@@ -66,7 +66,7 @@ pub enum ChangeState {
   Applied
   CanApplyDirectly
   AwaitingMissingDependency(@types.ID)
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn OpLog::extend_pending_changes_with_unknown_lamport(

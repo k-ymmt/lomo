@@ -9,7 +9,7 @@ test "concurrent reverse inserts order like loro" {
   let ensure_ok = (res : Result[Unit, @types.LoroError]) => {
     match res {
       Ok(_) => ()
-      Err(err) => fail("\{err}")
+      Err(err) => fail("\{Repr(err)}")
     }
   }
   ensure_ok(doc_a.text_insert(text_a, 0, "7"))
@@ -21,21 +21,21 @@ test "concurrent reverse inserts order like loro" {
   ensure_ok(doc_b.text_insert(text_b, 0, "1"))
   let updates_a = match doc_a.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let updates_b = match doc_b.export_updates() {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   ensure_ok(doc_a.import_updates(updates_b))
   ensure_ok(doc_b.import_updates(updates_a))
   let value_a = match doc_a.text_to_string(text_a) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let value_b = match doc_b.text_to_string(text_b) {
     Ok(value) => value
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   guard value_a == "5671234" else { fail("unexpected merge: \{value_a}") }
   guard value_b == "5671234" else { fail("unexpected merge: \{value_b}") }

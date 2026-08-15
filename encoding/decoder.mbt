@@ -324,7 +324,7 @@ fn read_char(reader : Reader) -> Result[Char, @types.LoroError] {
     Ok(value) => value
     Err(err) => return Err(err)
   }
-  let mut out = Char::default()
+  let mut out = Default::default()
   let mut count = 0
   for ch in text {
     out = ch
@@ -802,7 +802,7 @@ fn read_loro_value(
       Ok(value) => value
       Err(err) => return Err(err)
     }
-    Ok(@types.LoroValue::F64(@strconv.parse_double(text))) catch {
+    Ok(@types.LoroValue::F64(@string.parse_double(text))) catch {
       _ => Err(@types.LoroError::DecodeError("invalid float"))
     }
   } else if tag == TAG_VALUE_STRING {
@@ -833,7 +833,7 @@ fn read_loro_value(
       Ok(value) => value.to_int()
       Err(err) => return Err(err)
     }
-    let out : Map[String, @types.LoroValue] = {}
+    let out : Map[String, @types.LoroValue] = Map([])
     for i = 0; i < len; i = i + 1 {
       let key = match read_string(reader) {
         Ok(value) => value

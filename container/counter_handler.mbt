@@ -2,7 +2,7 @@
 // Counter container handler for local edits.
 pub struct CounterHandler {
   id : @types.ContainerID
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn CounterHandler::new(id : @types.ContainerID) -> CounterHandler {

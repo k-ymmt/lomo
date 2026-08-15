@@ -13,13 +13,13 @@ test "loro value writer roundtrip" {
   let writer = @encoding.LoroValueWriter::new()
   match writer.write_value_type_and_content(value, keys, id) {
     Ok(_) => ()
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   let bytes = writer.to_bytes()
   let reader = @encoding.LoroValueReader::new(bytes)
   let decoded = match reader.read_value_type_and_content(keys, id) {
     Ok(v) => v
-    Err(err) => fail("\{err}")
+    Err(err) => fail("\{Repr(err)}")
   }
   match decoded {
     @types.LoroValue::Map(map) => {

@@ -8,7 +8,7 @@ pub struct Change {
   commit_msg : String?
   origin : String?
   ops : Array[@op.Op]
-} derive(Show)
+} derive(Debug)
 
 ///|
 pub fn Change::new(
