@@ -3,6 +3,10 @@
 pub struct TextElem {
   ch : Char
   id : @types.IdFull
+  // All characters produced by one insert operation share this ID. Concurrent
+  // insertions at the same gap must be ordered as runs, not per character.
+  run_id : @types.IdFull
+  deleted_by : Array[@types.ID]
 } derive(Show)
 
 ///|
@@ -190,15 +194,38 @@ fn text_elem_visible_in_vv(
   elem : RichtextElem,
 ) -> Bool {
   match elem {
-    RichtextElem::Text(text) => vv.includes_id(text.id.to_id())
+    RichtextElem::Text(text) => {
+      if !vv.includes_id(text.id.to_id()) {
+        return false
+      }
+      for delete_id in text.deleted_by {
+        if vv.includes_id(delete_id) {
+          return false
+        }
+      }
+      true
+    }
     RichtextElem::Anchor(style~, anchor=_) => vv.includes_id(style.id.to_id())
   }
 }
 
 ///|
-fn text_elem_order_id(elem : RichtextElem) -> @types.IdFull {
+fn text_elem_is_visible(elem : RichtextElem) -> Bool {
   match elem {
-    RichtextElem::Text(text) => text.id
+    RichtextElem::Text(text) => text.deleted_by.length() == 0
+    RichtextElem::Anchor(_) => true
+  }
+}
+
+///|
+fn text_is_visible(text : TextElem) -> Bool {
+  text.deleted_by.length() == 0
+}
+
+///|
+fn text_elem_run_id(elem : RichtextElem) -> @types.IdFull {
+  match elem {
+    RichtextElem::Text(text) => text.run_id
     RichtextElem::Anchor(style~, anchor~) => anchor_id(style, anchor)
   }
 }
@@ -222,7 +249,7 @@ pub fn TextState::elems(self : TextState) -> Array[TextElem] {
   let out : Array[TextElem] = []
   for elem in self.elems {
     match elem {
-      RichtextElem::Text(text) => out.push(text)
+      RichtextElem::Text(text) => if text_is_visible(text) { out.push(text) }
       _ => ()
     }
   }
@@ -233,7 +260,9 @@ pub fn TextState::elems(self : TextState) -> Array[TextElem] {
 pub fn TextState::raw_elems(self : TextState) -> Array[RichtextElem] {
   let out : Array[RichtextElem] = []
   for elem in self.elems {
-    out.push(elem)
+    if text_elem_is_visible(elem) {
+      out.push(elem)
+    }
   }
   out
 }
@@ -266,7 +295,7 @@ pub fn TextState::styles(self : TextState) -> Array[StyleSpan] {
         }
         continue
       }
-      RichtextElem::Text(_) => ()
+      RichtextElem::Text(text) => if !text_is_visible(text) { continue }
     }
     let next : Map[String, StyleOp] = {}
     for key, list in active {
@@ -341,7 +370,9 @@ pub fn TextState::append_elem(
   ch : Char,
   id : @types.IdFull,
 ) -> Unit {
-  self.elems.push(RichtextElem::Text(TextElem::{ ch, id }))
+  self.elems.push(
+    RichtextElem::Text(TextElem::{ ch, id, run_id: id, deleted_by: [] }),
+  )
 }
 
 ///|
@@ -358,7 +389,10 @@ pub fn TextState::plain_text(self : TextState) -> String {
   let sb = StringBuilder::new()
   for elem in self.elems {
     match elem {
-      RichtextElem::Text(text) => sb.write_char(text.ch)
+      RichtextElem::Text(text) =>
+        if text_is_visible(text) {
+          sb.write_char(text.ch)
+        }
       _ => ()
     }
   }
@@ -393,7 +427,7 @@ pub fn TextState::len(self : TextState) -> Int {
   let mut count = 0
   for elem in self.elems {
     match elem {
-      RichtextElem::Text(_) => count = count + 1
+      RichtextElem::Text(text) => if text_is_visible(text) { count = count + 1 }
       _ => ()
     }
   }
@@ -412,6 +446,9 @@ pub fn TextState::id_at(
   for elem in self.elems {
     match elem {
       RichtextElem::Text(text) => {
+        if !text_is_visible(text) {
+          continue
+        }
         if text_idx == index {
           return Ok(text.id)
         }
@@ -437,6 +474,9 @@ pub fn TextState::ids_in_range(
   for elem in self.elems {
     match elem {
       RichtextElem::Text(text) => {
+        if !text_is_visible(text) {
+          continue
+        }
         if text_idx >= start && text_idx < end {
           out.push(text.id)
         }
@@ -465,6 +505,9 @@ pub fn TextState::slice(
   for elem in self.elems {
     match elem {
       RichtextElem::Text(text) => {
+        if !text_is_visible(text) {
+          continue
+        }
         if text_idx >= start && text_idx < end {
           sb.write_char(text.ch)
         }
@@ -492,6 +535,9 @@ pub fn TextState::unicode_index_from_utf16(
   for elem in self.elems {
     match elem {
       RichtextElem::Text(text) => {
+        if !text_is_visible(text) {
+          continue
+        }
         if count == offset {
           return Ok(text_idx)
         }
@@ -527,6 +573,9 @@ pub fn TextState::unicode_index_from_utf8(
   for elem in self.elems {
     match elem {
       RichtextElem::Text(text) => {
+        if !text_is_visible(text) {
+          continue
+        }
         if count == offset {
           return Ok(text_idx)
         }
@@ -556,15 +605,70 @@ pub fn TextState::insert(
   text : String,
   base_id : @types.IdFull,
 ) -> Unit {
-  if pos < 0 || pos > self.elems.length() {
-    return
+  let insert_at = match self.insert_pos_current(pos, base_id) {
+    Some(value) => value
+    None => return
   }
   let mut offset = 0
   for ch in text {
     let id = text_elem_id_at(base_id, offset)
-    self.elems.insert(pos + offset, RichtextElem::Text(TextElem::{ ch, id }))
+    self.elems.insert(
+      insert_at + offset,
+      RichtextElem::Text(TextElem::{ ch, id, run_id: base_id, deleted_by: [] }),
+    )
     offset = offset + 1
   }
+}
+
+///|
+fn TextState::insert_pos_current(
+  self : TextState,
+  pos : Int,
+  new_id : @types.IdFull,
+) -> Int? {
+  if pos < 0 {
+    return None
+  }
+  let mut visible_count = 0
+  let mut last_visible = -1
+  let mut gap_start = 0
+  let mut gap_end = self.elems.length()
+  let mut found_gap = false
+  for idx = 0; idx < self.elems.length(); idx = idx + 1 {
+    let elem = self.elems[idx]
+    if text_elem_is_visible(elem) {
+      if visible_count == pos {
+        gap_start = last_visible + 1
+        gap_end = idx
+        found_gap = true
+        break
+      }
+      visible_count = visible_count + 1
+      last_visible = idx
+    }
+  }
+  if !found_gap {
+    if visible_count == pos {
+      gap_start = last_visible + 1
+      gap_end = self.elems.length()
+    } else {
+      return None
+    }
+  }
+  let mut insert_idx = gap_start
+  while insert_idx < gap_end {
+    let run_id = text_elem_run_id(self.elems[insert_idx])
+    if id_full_cmp(run_id, new_id) < 0 {
+      insert_idx = insert_idx + 1
+      while insert_idx < gap_end &&
+            text_elem_run_id(self.elems[insert_idx]) == run_id {
+        insert_idx = insert_idx + 1
+      }
+    } else {
+      break
+    }
+  }
+  Some(insert_idx)
 }
 
 ///|
@@ -607,10 +711,13 @@ fn TextState::insert_pos_with_vv(
   }
   let mut insert_idx = gap_start
   while insert_idx < gap_end {
-    let elem = self.elems[insert_idx]
-    let elem_id = text_elem_order_id(elem)
-    if id_full_cmp(elem_id, new_id) < 0 {
+    let run_id = text_elem_run_id(self.elems[insert_idx])
+    if id_full_cmp(run_id, new_id) < 0 {
       insert_idx = insert_idx + 1
+      while insert_idx < gap_end &&
+            text_elem_run_id(self.elems[insert_idx]) == run_id {
+        insert_idx = insert_idx + 1
+      }
     } else {
       break
     }
@@ -635,7 +742,7 @@ pub fn TextState::insert_with_vv(
     let id = text_elem_id_at(base_id, offset)
     self.elems.insert(
       insert_at + offset,
-      RichtextElem::Text(TextElem::{ ch, id }),
+      RichtextElem::Text(TextElem::{ ch, id, run_id: base_id, deleted_by: [] }),
     )
     offset = offset + 1
   }
@@ -670,6 +777,7 @@ pub fn TextState::delete(self : TextState, start : Int, end : Int) -> Unit {
 pub fn TextState::delete_by_id(
   self : TextState,
   span : @op.DeleteSpanWithId,
+  delete_id_start : @types.ID,
 ) -> Unit {
   let id_start = span.id_start()
   let len = span.content_len()
@@ -679,21 +787,28 @@ pub fn TextState::delete_by_id(
   let start_ctr = id_start.counter
   let end_ctr = start_ctr + len
   let peer = id_start.peer
-  let kept : Array[RichtextElem] = []
-  for elem in self.elems {
-    let elem_id = match elem {
-      RichtextElem::Text(text) => text.id
-      RichtextElem::Anchor(style~, anchor~) => anchor_id(style, anchor)
+  for index = 0; index < self.elems.length(); index = index + 1 {
+    match self.elems[index] {
+      RichtextElem::Text(text) => {
+        let elem_id = text.id
+        if elem_id.peer != peer ||
+          elem_id.counter < start_ctr ||
+          elem_id.counter >= end_ctr {
+          continue
+        }
+        let offset = if span.is_reversed() {
+          start_ctr - elem_id.counter
+        } else {
+          elem_id.counter - start_ctr
+        }
+        let delete_id = delete_id_start.inc(offset)
+        if !text.deleted_by.contains(delete_id) {
+          text.deleted_by.push(delete_id)
+        }
+      }
+      RichtextElem::Anchor(_) => ()
     }
-    if elem_id.peer == peer &&
-      elem_id.counter >= start_ctr &&
-      elem_id.counter < end_ctr {
-      continue
-    }
-    kept.push(elem)
   }
-  self.elems.clear()
-  self.elems.append(kept[:])
 }
 
 ///|
@@ -737,6 +852,9 @@ pub fn TextState::to_richtext_value(self : TextState) -> @types.LoroValue {
           None => if anchor == AnchorType::Start { active[style.key] = [style] }
         }
       RichtextElem::Text(text) => {
+        if !text_is_visible(text) {
+          continue
+        }
         let next_attrs = attrs_from_active(active)
         match current_attrs {
           Some(attrs) =>
@@ -800,7 +918,10 @@ fn TextState::entity_index_of_text_index(
   let mut text_idx = 0
   for i = 0; i < self.elems.length(); i = i + 1 {
     match self.elems[i] {
-      RichtextElem::Text(_) => {
+      RichtextElem::Text(text) => {
+        if !text_is_visible(text) {
+          continue
+        }
         if text_idx == target {
           return Some(i)
         }
@@ -853,6 +974,25 @@ fn TextState::find_best_insert_pos(
 }
 
 ///|
+fn TextState::visible_entity_pos_before(
+  self : TextState,
+  entity_index : Int,
+) -> Int {
+  let mut count = 0
+  let end = if entity_index < self.elems.length() {
+    entity_index
+  } else {
+    self.elems.length()
+  }
+  for index = 0; index < end; index = index + 1 {
+    if text_elem_is_visible(self.elems[index]) {
+      count = count + 1
+    }
+  }
+  count
+}
+
+///|
 pub fn TextState::text_pos_to_list_pos(self : TextState, text_pos : Int) -> Int {
   let max_pos = self.len()
   let mut pos = text_pos
@@ -868,34 +1008,36 @@ pub fn TextState::text_pos_to_list_pos(self : TextState, text_pos : Int) -> Int 
     let mut right = 0
     while right < self.elems.length() {
       match self.elems[right] {
-        RichtextElem::Text(_) => break
-        _ => right = right + 1
+        RichtextElem::Text(text) => if text_is_visible(text) { break }
+        _ => ()
       }
+      right = right + 1
     }
     if right == 0 {
       return 0
     }
-    return self.find_best_insert_pos(0, right)
+    return self.visible_entity_pos_before(self.find_best_insert_pos(0, right))
   }
   let prev_entity = match self.entity_index_of_text_index(pos - 1) {
     Some(v) => v
-    None => return self.elems.length()
+    None => return self.visible_entity_pos_before(self.elems.length())
   }
   let left = prev_entity + 1
   if left >= self.elems.length() {
-    return left
+    return self.visible_entity_pos_before(left)
   }
   let mut right = left
   while right < self.elems.length() {
     match self.elems[right] {
-      RichtextElem::Text(_) => break
-      _ => right = right + 1
+      RichtextElem::Text(text) => if text_is_visible(text) { break }
+      _ => ()
     }
+    right = right + 1
   }
   if left == right {
-    left
+    self.visible_entity_pos_before(left)
   } else {
-    self.find_best_insert_pos(left, right)
+    self.visible_entity_pos_before(self.find_best_insert_pos(left, right))
   }
 }
 
@@ -909,13 +1051,13 @@ pub fn TextState::text_index_to_list_pos(
   }
   let len = self.len()
   if text_pos == len {
-    return Ok(self.elems.length())
+    return Ok(self.visible_entity_pos_before(self.elems.length()))
   }
   if text_pos > len {
     return Err(@types.LoroError::InternalError("index out of range"))
   }
   match self.entity_index_of_text_index(text_pos) {
-    Some(pos) => Ok(pos)
+    Some(pos) => Ok(self.visible_entity_pos_before(pos))
     None => Err(@types.LoroError::InternalError("index out of range"))
   }
 }
@@ -925,20 +1067,22 @@ pub fn TextState::list_pos_to_text_pos(self : TextState, list_pos : Int) -> Int 
   if list_pos <= 0 {
     return 0
   }
-  let max_list_pos = self.elems.length()
-  if list_pos >= max_list_pos {
-    return self.len()
-  }
-  let mut count = 0
-  let mut idx = 0
-  while idx < list_pos {
-    match self.elems[idx] {
-      RichtextElem::Text(_) => count = count + 1
+  let mut text_count = 0
+  let mut visible_count = 0
+  for elem in self.elems {
+    if !text_elem_is_visible(elem) {
+      continue
+    }
+    if visible_count >= list_pos {
+      break
+    }
+    match elem {
+      RichtextElem::Text(_) => text_count = text_count + 1
       _ => ()
     }
-    idx = idx + 1
+    visible_count = visible_count + 1
   }
-  count
+  text_count
 }
 
 ///|
@@ -953,7 +1097,7 @@ pub fn TextState::apply_inner_op(
       Ok(())
     }
     @op.InnerListOp::Delete(span) => {
-      self.delete_by_id(span)
+      self.delete_by_id(span, base_id.to_id())
       Ok(())
     }
     @op.InnerListOp::StyleStart(start~, end~, key~, info~, value~) => {
@@ -993,7 +1137,7 @@ pub fn TextState::apply_inner_op_with_vv(
       Ok(())
     }
     @op.InnerListOp::Delete(span) => {
-      self.delete_by_id(span)
+      self.delete_by_id(span, base_id.to_id())
       Ok(())
     }
     @op.InnerListOp::StyleStart(start~, end~, key~, info~, value~) => {

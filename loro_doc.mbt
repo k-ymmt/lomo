@@ -1765,10 +1765,9 @@ pub fn LoroDoc::text_delete(
     Ok(value) => value
     Err(err) => return Err(err)
   }
-  let list_pos_at = (text_pos : Int) => self.state.text_text_index_to_list_pos(
-    handler.id(),
-    text_pos,
-  )
+  let list_pos_at = (text_pos : Int) => {
+    self.state.text_text_index_to_list_pos(handler.id(), text_pos)
+  }
   let spans = match delete_spans_from_ids(ids, pos, list_pos_at) {
     Ok(value) => value
     Err(err) => return Err(err)
@@ -2511,6 +2510,13 @@ fn LoroDoc::apply_decoded_snapshot(
         Err(err) => return Err(err)
       }
     }
+  }
+  // The encoded materialized text state omits deleted characters. Rebuild
+  // from the complete operation log so text tombstones and their deletion
+  // IDs are restored for future concurrent insert positioning.
+  match self.rebuild_state_from_oplog() {
+    Ok(_) => ()
+    Err(err) => return Err(err)
   }
   self.emit_snapshot()
   Ok(())
